@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Engineering Patterns From Claude Code</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #2A7B9B;
+      --color-accent-hover: #1F6280;
+      --color-accent-light: #E4F2F7;
+      --color-accent-muted: #5A9DB8;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Agent Engineering Patterns From Claude Code</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Tools as Contracts" role="tab" aria-label="Module 1: Tools as Contracts"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="Permission Infrastructure" role="tab" aria-label="Module 2: Permission Infrastructure"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Streaming Tools Safely" role="tab" aria-label="Module 3: Streaming Tools Safely"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="Context Lifecycle" role="tab" aria-label="Module 4: Context Lifecycle"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Subagent Isolation" role="tab" aria-label="Module 5: Subagent Isolation"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="Extension Architecture" role="tab" aria-label="Module 6: Extension Architecture"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Tools as Contracts</h1>
+      <p class="module-subtitle">This research snapshot suggests a production agent tool is a signed work order, not a loose function call. The contract says what input is valid, what permission is needed, how progress appears, and what the model receives back.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A tool is a work order with guardrails</h2>
+      <p>Think of each <span class="term" data-definition="A tool is a capability the model can request, such as reading a file, editing a file, running a shell command, or spawning an agent.">tool</span> as a maintenance ticket: it has a form, approval rules, a worker, and a completion note. That shape lets an <span class="term" data-definition="An agent is software that lets a model plan actions and use tools, instead of only generating text.">agent</span> act without turning every action into a special case.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">S</div>
+          <h3 class="pattern-title">Schema</h3>
+          <p class="pattern-desc">Defines the form the model must fill before execution.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">P</div>
+          <h3 class="pattern-title">Permission</h3>
+          <p class="pattern-desc">Separates safety decisions from the worker code.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">R</div>
+          <h3 class="pattern-title">Rendering</h3>
+          <p class="pattern-desc">Controls both the user-facing UI and model-facing result.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4); --stagger-index: 3">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">C</div>
+          <h3 class="pattern-title">Concurrency</h3>
+          <p class="pattern-desc">Tells the runtime whether the work can run beside other work.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The contract lives in the type</h2>
+      <p>The <span class="term" data-definition="A type is a description of the shape of data or code. TypeScript uses it to catch mismatches before the program runs.">type</span> forces every tool to expose the same engineering surface. That is how orchestration code can treat Bash, file reads, MCP tools, and agents consistently.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">call(</span>
+<span class="code-line">  args: z.infer&lt;Input&gt;,</span>
+<span class="code-line">  context: ToolUseContext,</span>
+<span class="code-line">  canUseTool: CanUseToolFn,</span>
+<span class="code-line">  parentMessage: AssistantMessage,</span>
+<span class="code-line">  onProgress?: ToolCallProgress&lt;P&gt;,</span>
+<span class="code-line">): Promise&lt;ToolResult&lt;Output&gt;&gt;</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Every tool must provide a callable worker.</p>
+            <p class="tl">The input shape comes from the schema, not from guesswork.</p>
+            <p class="tl">The worker receives the shared turn context.</p>
+            <p class="tl">The worker can ask the permission system before acting.</p>
+            <p class="tl">The worker knows which assistant message requested it.</p>
+            <p class="tl">Long-running work can report progress early.</p>
+            <p class="tl">The result has a typed output shape.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">Pattern to borrow</strong>
+          <p>Do not let tools be anonymous callbacks. Give every tool a stable contract that safety, UI, logging, and orchestration can all understand.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Lifecycle: from model request to model result</h2>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Model emits a tool use block"},
+        {"highlight":"flow-actor-2","label":"Runtime parses the schema","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Permission layer decides allow ask or deny","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Tool worker runs and reports progress","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Result is mapped back into a tool result block","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">M</div><span>Model</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">Z</div><span>Schema</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">P</div><span>Permission</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">W</div><span>Worker</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">R</div><span>Result</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Read-only and concurrency flags belong in the tool contract because the scheduler needs them before execution." data-explanation-wrong="Not quite. If the scheduler has to inspect implementation details, the contract is too weak. Put scheduling signals on the tool surface.">
+          <h3 class="quiz-question">You are adding a new search tool that never edits files. What should the contract expose?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only a function body, because the runtime can infer everything later</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A schema plus read-only and concurrency-safe signals</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A hard-coded UI prompt with no model-facing result mapping</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">Permission Infrastructure</h1>
+      <p class="module-subtitle">A permission dialog is only the visible checkpoint. In this codebase, permission is a traffic control system with rules, modes, hooks, classifiers, remote relays, and subagent-specific behavior.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Safety is a shared service</h2>
+      <p>Use a <span class="term" data-definition="A shared service is code used by many parts of a program instead of duplicating the same logic in each place.">shared service</span> when a decision has to be consistent across every tool. Otherwise one tool quietly becomes weaker than the others.</p>
+      <div class="chat-window" id="chat-permission">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="model" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-1)">M</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Model</span><p>I want to run Bash with this command.</p></div></div>
+          <div class="chat-message" data-msg="1" data-sender="tool" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-2)">T</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-2)">Tool Contract</span><p>I will parse input and run my tool-specific checks first.</p></div></div>
+          <div class="chat-message" data-msg="2" data-sender="permission" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-3)">P</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-3)">Permission Service</span><p>I will apply deny rules, ask rules, modes, hooks, and classifier checks.</p></div></div>
+          <div class="chat-message" data-msg="3" data-sender="ui" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-4)">U</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-4)">UI or Relay</span><p>If automation cannot decide, I ask the user or route the request to the right owner.</p></div></div>
+        </div>
+        <div class="chat-typing" id="chat-permission-typing" style="display:none">
+          <div class="chat-avatar" id="chat-permission-typing-avatar">?</div>
+          <div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>
+        </div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The central decision path is layered</h2>
+      <p>The <span class="term" data-definition="A decision path is the ordered set of checks a program runs before choosing what to do. Order matters because earlier checks can block or override later checks.">decision path</span> starts with hard blocks, then asks the tool, then checks mode-wide grants. That order prevents broad modes from bypassing sensitive safety checks.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const denyRule = getDenyRuleForTool(appState.toolPermissionContext, tool)</span>
+<span class="code-line">if (denyRule) {</span>
+<span class="code-line">  return {</span>
+<span class="code-line">    behavior: 'deny',</span>
+<span class="code-line">    decisionReason: {</span>
+<span class="code-line">      type: 'rule',</span>
+<span class="code-line">      rule: denyRule,</span>
+<span class="code-line">    },</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">First, look for a configured deny rule for this tool.</p>
+            <p class="tl">If a deny exists, stop right here.</p>
+            <p class="tl">Return a structured decision object.</p>
+            <p class="tl">The behavior is denial, not a soft warning.</p>
+            <p class="tl">Attach the reason so logs and UI can explain it.</p>
+            <p class="tl">The reason is a rule match.</p>
+            <p class="tl">Include the exact rule that matched.</p>
+            <p class="tl">End the reason object.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-warning animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content"><strong class="callout-title">Guardrail ordering</strong><p>Deny rules and safety checks need to run before broad modes. Otherwise a convenience mode can accidentally become a safety bypass.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Auto mode strips dangerous shortcuts</h2>
+      <p>A <span class="term" data-definition="A classifier is a model or rule system that labels an action, such as whether a shell command looks safe enough to approve automatically.">classifier</span> only helps if it still sees the risky action. This snapshot strips broad Bash, PowerShell, and Agent allow rules when auto mode relies on classifier review.</p>
+      <div class="badge-list animate-in">
+        <div class="badge-item"><code class="badge-code">Bash(*)</code><span class="badge-desc">Too broad because it allows every shell command before review.</span></div>
+        <div class="badge-item"><code class="badge-code">Bash(python:*)</code><span class="badge-desc">Dangerous because interpreter prefixes can execute arbitrary code.</span></div>
+        <div class="badge-item"><code class="badge-code">PowerShell(iex:*)</code><span class="badge-desc">Dangerous because expression execution skips the intended check.</span></div>
+        <div class="badge-item"><code class="badge-code">Agent(*)</code><span class="badge-desc">Dangerous because a spawned agent can carry a large delegated prompt.</span></div>
+      </div>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Auto mode depends on the classifier seeing risky commands, so broad allow rules must be stripped or ignored while that mode is active." data-explanation-wrong="Not quite. The point is not whether the user wrote the rule. The risk is that the rule bypasses the automated review layer.">
+          <h3 class="quiz-question">You are building auto-approval for shell commands. A user already has a saved rule that allows all Bash commands. What should happen in auto mode?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Honor the rule and skip classifier review</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Delete the rule permanently without telling the user</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Temporarily strip the dangerous rule so classifier review still applies</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Streaming Tools Safely</h1>
+      <p class="module-subtitle">When tool calls stream in, the runtime has to start useful work early without letting two unsafe actions collide. The pattern is a two-lane bridge: read-only work can share a lane, mutation work gets exclusive access.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Concurrency is declared by the tool</h2>
+      <p><span class="term" data-definition="Concurrency means multiple pieces of work run during the same time window. It is useful for speed, but dangerous when tasks modify shared state.">Concurrency</span> is not guessed from the tool name. File reads declare themselves safe; Bash delegates that decision to read-only command analysis.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">isConcurrencySafe(input) {</span>
+<span class="code-line">  return this.isReadOnly?.(input) ?? false;</span>
+<span class="code-line">},</span>
+<span class="code-line">isReadOnly(input) {</span>
+<span class="code-line">  const compoundCommandHasCd = commandHasAnyCd(input.command);</span>
+<span class="code-line">  const result = checkReadOnlyConstraints(input, compoundCommandHasCd);</span>
+<span class="code-line">  return result.behavior === 'allow';</span>
+<span class="code-line">},</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Bash asks whether this specific input is safe to run beside others.</p>
+            <p class="tl">It only says yes if the command is read-only.</p>
+            <p class="tl">End the concurrency check.</p>
+            <p class="tl">Now define the read-only check.</p>
+            <p class="tl">Detect whether the command changes directories.</p>
+            <p class="tl">Run the shell safety analysis for this command.</p>
+            <p class="tl">Treat it as read-only only when the checker allows it.</p>
+            <p class="tl">End the read-only check.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The scheduler batches safe work</h2>
+      <p>The non-streaming path uses the same <span class="term" data-definition="A scheduler decides which work runs now, which work waits, and which work can run in parallel.">scheduler</span> idea: consecutive safe tools run together; unsafe tools run one at a time.</p>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Parse tool call input</p></div>
+        <div class="flow-arrow">-&gt;</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Ask isConcurrencySafe</p></div>
+        <div class="flow-arrow">-&gt;</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Batch adjacent safe calls</p></div>
+        <div class="flow-arrow">-&gt;</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Serialize unsafe calls</p></div>
+      </div>
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">i</div>
+        <div class="callout-content"><strong class="callout-title">Design move</strong><p>Put the safety decision near the tool, but put the scheduling decision in one shared runtime. That avoids duplicating orchestration logic in every tool.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Streaming adds early progress and cancellation</h2>
+      <p>Streaming tools are like a dispatch board: jobs can arrive over time, report progress before they finish, and cancel sibling shell processes after a Bash error.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Tool call arrives from the stream"},
+        {"highlight":"flow-actor-2","label":"Queue checks whether the lane is free","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Safe read starts beside other safe reads","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Unsafe edit waits for exclusive access","packet":true,"from":"actor-2","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Bash error aborts sibling subprocesses","packet":true,"from":"actor-3","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">S</div><span>Stream</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">Q</div><span>Queue</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">R</div><span>Read Lane</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">X</div><span>Exclusive</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">A</div><span>Abort</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Independent read-only work can run together, but edits and broad Bash work need exclusive handling." data-explanation-wrong="Not quite. The key is not tool category alone. The runtime asks the tool whether this exact input is safe for concurrency.">
+          <h3 class="quiz-question">A file search, a file read, and an edit request arrive in one model response. How should a cautious runtime schedule them?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Run all three in parallel because speed matters most</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Run safe reads together, then give the edit exclusive access</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Serialize every read-only action forever</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Context Lifecycle</h1>
+      <p class="module-subtitle">Context is not a bag of chat history. In this snapshot, every model call gets a curated envelope: tool results may be budgeted, history may be compacted, and subagents may inherit a filtered fork.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The query loop rebuilds the envelope</h2>
+      <p>Think of <span class="term" data-definition="Context is the information sent to the model for the next response, including messages, system instructions, file attachments, and tool results.">context</span> as an expedition backpack. Before each climb, the runtime repacks it so the model carries useful gear, not every object from the whole trip.</p>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Start from messages after compact boundary</p></div>
+        <div class="flow-arrow">-&gt;</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Apply tool result budget</p></div>
+        <div class="flow-arrow">-&gt;</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Run snip and microcompact</p></div>
+        <div class="flow-arrow">-&gt;</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Run collapse and autocompact</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Big tool results get stable previews</h2>
+      <p>The important trick is <span class="term" data-definition="Prompt cache stability means sending the same bytes for the same earlier context so the API can reuse cached work instead of reprocessing it.">prompt cache stability</span>. Once a tool result is replaced with a preview, the same preview is reused from memory instead of being regenerated differently later.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export type ContentReplacementState = {</span>
+<span class="code-line">  seenIds: Set&lt;string&gt;</span>
+<span class="code-line">  replacements: Map&lt;string, string&gt;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line">export function createContentReplacementState(): ContentReplacementState {</span>
+<span class="code-line">  return { seenIds: new Set(), replacements: new Map() }</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define the memory object for result replacement.</p>
+            <p class="tl">Track every tool result the budget system has already judged.</p>
+            <p class="tl">Store exact preview text for results that were replaced.</p>
+            <p class="tl">End the type definition.</p>
+            <p class="tl">Create a fresh replacement state.</p>
+            <p class="tl">Return empty tracking sets and maps.</p>
+            <p class="tl">End the factory function.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content"><strong class="callout-title">Pattern to borrow</strong><p>When you shrink context, freeze the decision. A result that was sent in full once should not suddenly become a preview later unless you are willing to break cache continuity.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Compaction is multiple strategies, not one summary button</h2>
+      <p><span class="term" data-definition="Compaction is reducing context size while trying to preserve the useful meaning. It can use summaries, deleted spans, previews, or other shrinking strategies.">Compaction</span> has several lanes because each failure mode is different.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">T</div><h3 class="pattern-title">Tool Budget</h3><p class="pattern-desc">Persist and preview huge result blocks before they dominate the turn.</p></div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">M</div><h3 class="pattern-title">Microcompact</h3><p class="pattern-desc">Remove or cache-edit selected old content before full compaction is needed.</p></div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">A</div><h3 class="pattern-title">Autocompact</h3><p class="pattern-desc">Summarize when the working window is too large for the next model call.</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. Shrinking should happen before the request, and replacement decisions should be stable across turns." data-explanation-wrong="Not quite. Randomly trimming after errors can create cache churn and lose the connection between tool uses and results.">
+          <h3 class="quiz-question">Your agent platform keeps sending massive tool outputs back to the model. What pattern should you borrow?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Budget tool results before the API call and freeze replacement choices by tool use ID</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Let every request send full results until the API rejects the prompt</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Summarize with a different random preview each turn</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Subagent Isolation</h1>
+      <p class="module-subtitle">Subagents are not just recursive prompts. This snapshot builds a boundary with scoped tools, scoped permissions, filtered context, sidechain transcripts, optional MCP servers, and cleanup hooks.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A subagent gets a passport, not a clone of the house keys</h2>
+      <p>The parent does not simply hand over everything. A <span class="term" data-definition="A subagent is a child agent spawned to handle a scoped task, often with its own prompt, tools, permissions, and transcript.">subagent</span> receives a scoped identity and a filtered work envelope.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Parent has full turn context"},
+        {"highlight":"flow-actor-2","label":"Fork removes incomplete tool calls","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Agent receives scoped tools and permissions","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Messages are recorded in sidechain transcript","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Cleanup runs after completion or abort","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">P</div><span>Parent</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">F</div><span>Filter</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">A</div><span>Agent</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">S</div><span>Sidechain</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">C</div><span>Cleanup</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Forking filters incomplete tool calls</h2>
+      <p>An <span class="term" data-definition="An orphaned tool call is a model tool request that does not have the matching tool result message. Sending that pair incorrectly can make the API reject the conversation.">orphaned tool call</span> is like copying a half-signed contract. The child transcript must not inherit assistant tool uses without matching results.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const contextMessages: Message[] = forkContextMessages</span>
+<span class="code-line">  ? filterIncompleteToolCalls(forkContextMessages)</span>
+<span class="code-line">  : []</span>
+<span class="code-line">const initialMessages: Message[] = [...contextMessages, ...promptMessages]</span>
+<span class="code-line"></span>
+<span class="code-line">const agentReadFileState =</span>
+<span class="code-line">  forkContextMessages !== undefined</span>
+<span class="code-line">    ? cloneFileStateCache(toolUseContext.readFileState)</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">If parent messages are being forked, start from them.</p>
+            <p class="tl">Remove assistant tool calls that do not have results.</p>
+            <p class="tl">Otherwise start with no parent messages.</p>
+            <p class="tl">Build the child conversation from context plus the new task prompt.</p>
+            <p class="tl">Blank line in the source.</p>
+            <p class="tl">Create the child file-read cache.</p>
+            <p class="tl">If this is a fork, share a safe snapshot of read state.</p>
+            <p class="tl">Clone the parent cache instead of mutating it directly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Isolation includes cleanup</h2>
+      <p>Isolation is not complete until the child stops leaving footprints. The finalizer cleans agent MCP servers, session hooks, prompt-cache tracking, cloned file state, transcript routing, todos, and background shell tasks.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">M</div><h3 class="pattern-title">MCP Servers</h3><p class="pattern-desc">Agent-specific server connections get a cleanup path.</p></div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">H</div><h3 class="pattern-title">Hooks</h3><p class="pattern-desc">Frontmatter hooks are registered for the agent lifecycle and cleared after it ends.</p></div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">B</div><h3 class="pattern-title">Background Tasks</h3><p class="pattern-desc">Shell loops started by the child are killed when the agent exits.</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Async agents need a prompt policy because they may not have a UI available. Automated checks can run first, then only unresolved requests should surface." data-explanation-wrong="Not quite. Async work has a different interaction surface, so permission prompting must be part of the subagent boundary.">
+          <h3 class="quiz-question">A background subagent needs permission for an action, but it cannot directly show a terminal dialog. What boundary behavior is safest?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Let it inherit every parent approval and never ask</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Crash the whole session immediately</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Use async-agent permission handling: automated checks first, then auto-deny or bubble only where supported</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Extension Architecture</h1>
+      <p class="module-subtitle">A production agent grows by separating extension types. Skills, plugins, MCP tools, slash commands, and built-in tools solve different expansion problems and carry different trust assumptions.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Choose the extension seam by behavior</h2>
+      <p>A <span class="term" data-definition="An extension point is a designed place where new behavior can be added without rewriting the core program.">extension point</span> should match the kind of behavior being added. Prompt reuse, local packaging, remote tools, and user-facing commands do not need the same mechanism.</p>
+      <div class="arch-diagram animate-in">
+        <div class="arch-zone">
+          <h4 class="arch-zone-label">Prompt Workflows</h4>
+          <div class="arch-component" data-desc="Skills are markdown-based prompt workflows with frontmatter controlling model invocation, allowed tools, hooks, effort, and fork execution."><div class="arch-icon">SKL</div><span>Skills</span></div>
+          <div class="arch-component" data-desc="Slash commands are user-facing entries in the command registry. Some skills become commands too."><div class="arch-icon">CMD</div><span>Commands</span></div>
+        </div>
+        <div class="arch-zone">
+          <h4 class="arch-zone-label">Packaged Behavior</h4>
+          <div class="arch-component" data-desc="Plugins package commands, agents, hooks, skills, and marketplace metadata under policy controls."><div class="arch-icon">PLG</div><span>Plugins</span></div>
+        </div>
+        <div class="arch-zone">
+          <h4 class="arch-zone-label">External Capability</h4>
+          <div class="arch-component" data-desc="MCP servers contribute external tools and resources, and this code wraps them into the same Tool contract."><div class="arch-icon">MCP</div><span>MCP</span></div>
+        </div>
+        <div class="arch-description" id="arch-desc">Click any extension type to see why it exists.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Skills load like prompt commands</h2>
+      <p>The <span class="term" data-definition="Frontmatter is metadata at the top of a markdown file. It lets a file describe itself with fields like description, model, allowed tools, or execution mode.">frontmatter</span> is the contract for a skill. It decides whether the model can invoke it, what tools it may use, and whether it should run inline or forked.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">return {</span>
+<span class="code-line">  type: 'prompt',</span>
+<span class="code-line">  name: skillName,</span>
+<span class="code-line">  description,</span>
+<span class="code-line">  hasUserSpecifiedDescription,</span>
+<span class="code-line">  allowedTools,</span>
+<span class="code-line">  argumentHint,</span>
+<span class="code-line">  argNames: argumentNames.length &gt; 0 ? argumentNames : undefined,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Create the command object for this skill.</p>
+            <p class="tl">This is a prompt-based command, not a raw executable.</p>
+            <p class="tl">Use the folder name as the skill identifier.</p>
+            <p class="tl">Attach the human-readable description.</p>
+            <p class="tl">Remember whether the description came from the author.</p>
+            <p class="tl">Carry the allowed tool list from frontmatter.</p>
+            <p class="tl">Attach the argument hint for users.</p>
+            <p class="tl">Expose named arguments only when the skill defines them.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">i</div>
+        <div class="callout-content"><strong class="callout-title">Trust boundary</strong><p>The loader treats MCP skills as remote and untrusted, so it avoids executing inline shell snippets from their markdown body.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">MCP tools are adapted into the same contract</h2>
+      <p><span class="term" data-definition="MCP means Model Context Protocol, a standard way for external servers to provide tools, resources, and prompts to an AI app.">MCP</span> is useful because external servers can add capability without changing core source code. The runtime still wraps those remote tools so scheduling and permissions can understand them.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">return toolsToProcess</span>
+<span class="code-line">  .map((tool): Tool =&gt; {</span>
+<span class="code-line">    const fullyQualifiedName = buildMcpToolName(client.name, tool.name)</span>
+<span class="code-line">    return {</span>
+<span class="code-line">      ...MCPTool,</span>
+<span class="code-line">      name: skipPrefix ? tool.name : fullyQualifiedName,</span>
+<span class="code-line">      mcpInfo: { serverName: client.name, toolName: tool.name },</span>
+<span class="code-line">      isMcp: true,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Start converting remote MCP tool descriptions.</p>
+            <p class="tl">For each remote tool, produce a local Tool contract.</p>
+            <p class="tl">Build a stable name that includes the server name.</p>
+            <p class="tl">Return the local wrapper object.</p>
+            <p class="tl">Start from the shared MCP tool implementation.</p>
+            <p class="tl">Choose the model-visible name.</p>
+            <p class="tl">Keep original server and tool names for permission checks.</p>
+            <p class="tl">Mark this as an MCP-provided tool.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The extension matrix</h2>
+      <div class="badge-list animate-in">
+        <div class="badge-item"><code class="badge-code">Skill</code><span class="badge-desc">Use when repeated agent behavior is mostly prompt instructions plus metadata.</span></div>
+        <div class="badge-item"><code class="badge-code">Plugin</code><span class="badge-desc">Use when packaging skills, commands, agents, hooks, or policy-aware bundles together.</span></div>
+        <div class="badge-item"><code class="badge-code">MCP</code><span class="badge-desc">Use when an external process or service should provide tools or resources.</span></div>
+        <div class="badge-item"><code class="badge-code">Built-in Tool</code><span class="badge-desc">Use when core orchestration, UI, safety, or performance needs first-class integration.</span></div>
+      </div>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. An external service with its own tool surface is a strong MCP fit; the host can wrap its tools into the common contract." data-explanation-wrong="Not quite. If the behavior needs a running external service, a markdown skill alone is usually the wrong extension point.">
+          <h3 class="quiz-question">You want your agent platform to call a separate company search service that exposes multiple operations and resources. Which extension point fits best?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A tiny inline skill with no external process</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>An MCP server whose tools get wrapped into the Tool contract</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A hard-coded command that bypasses permission infrastructure</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

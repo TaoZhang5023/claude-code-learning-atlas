@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Source Exposure, Ethics, and Defensive Research</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #D94F30;
+      --color-accent-hover: #C4432A;
+      --color-accent-light: #FDEEE9;
+      --color-accent-muted: #E8836C;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Source Exposure, Ethics, and Defensive Research</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Research Snapshot" role="tab" aria-label="Module 1: Research Snapshot"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="Artifact Exposure Chain" role="tab" aria-label="Module 2: Artifact Exposure Chain"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Language Guardrails" role="tab" aria-label="Module 3: Language Guardrails"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="Security Surfaces" role="tab" aria-label="Module 4: Security Surfaces"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Extension Blast Radius" role="tab" aria-label="Module 5: Extension Blast Radius"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="Defensive Takeaways" role="tab" aria-label="Module 6: Defensive Takeaways"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Research Snapshot, Not Official Release</h1>
+      <p class="module-subtitle">The repository opens with a framing rule: treat this as a publicly accessible snapshot for defensive study, not as an official product manual or a blanket permission slip.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Start with the museum label, not the object alone</h2>
+      <p>A <span class="term" data-definition="Framing is the context you put around information so readers know how to interpret it. In security research, framing tells people what a snapshot is, where it came from, and what claims you are not making.">framing</span> note is like the label beside an artifact in a museum. Without it, people can mistake a recovered object for an endorsed exhibit.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">D</div><h3 class="pattern-title">Defensive purpose</h3><p class="pattern-desc">The README says the archive exists for education, research practice, architecture review, and release-process analysis.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-3)">S</div><h3 class="pattern-title">Snapshot language</h3><p class="pattern-desc">The text repeatedly says mirror, snapshot, archive, and research-only instead of official distribution.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-4)">B</div><h3 class="pattern-title">Boundary setting</h3><p class="pattern-desc">It explicitly rejects clean-room and ownership claims, which narrows what a careful reader should infer.</p></div>
+      </div>
+      <div class="callout callout-accent">
+        <div class="callout-icon">A</div>
+        <div class="callout-content">
+          <strong class="callout-title">Key Insight</strong>
+          <p>Responsible research starts before the technical analysis. The first security control is often the sentence that stops readers from overclaiming what they are looking at.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The README states the guardrails in plain text</h2>
+      <p>The most important <span class="term" data-definition="Primary source means the original document or code you are studying, not a retelling from someone else. For wording and scope claims, primary sources matter because they show the exact wording the maintainer chose.">primary source</span> is the README itself. It tells you what date matters, what the archive is for, and what it should not be mistaken for.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">SOURCE</span>
+          <pre><code><span class="code-line">&gt; This repository mirrors a **publicly exposed Claude Code source snapshot** that became accessible on **March 31, 2026** through a source map exposure in the npm distribution. It is maintained for **educational, defensive security research, and software supply-chain analysis**.</span>
+<span class="code-line">This branch therefore takes a smaller and more honest step: it keeps that essay in view as companion reading and makes the archive's research-only framing more explicit. This repository is still a mirrored TypeScript source snapshot for analysis; it is **not** a clean-room or Python rewrite.</span>
+<span class="code-line">It does **not** claim ownership of the original code, and it should not be interpreted as an official Anthropic repository.</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Name the access path and the date: March 31, 2026, via source map exposure.</p>
+            <p class="tl">State the intended use: education, defensive research, and supply-chain analysis.</p>
+            <p class="tl">Tell readers this is a mirrored snapshot, not a clean-room rebuild.</p>
+            <p class="tl">Reject the strongest mistaken inference: this is not an official Anthropic repository.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: choose the safer opening sentence</h2>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. It preserves the date, the access path, and the research-only framing without implying endorsement or legitimacy." data-explanation-wrong="Not quite. A responsible opener must separate public accessibility from official publication and keep the research-snapshot framing visible.">
+          <h3 class="quiz-question">You are introducing this repository in a talk. Which sentence best matches the snapshot's own framing?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Anthropic published Claude Code source on March 31, 2026, so we can treat this repo as their official reference.</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>This repository mirrors a source snapshot that became publicly reachable on March 31, 2026, and is framed here for defensive research rather than as an official manual.</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The code was public, so there is no ethical difference between access, publication, and endorsement.</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">How a Build Artifact Became Source Access</h1>
+      <p class="module-subtitle">The interesting lesson is not gossip about a leak. It is the software packaging lesson: a distributed artifact can quietly point back to far more source than the shipped bundle appears to contain.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A baggage tag can reveal the whole route</h2>
+      <p>A <span class="term" data-definition="A build artifact is a file produced by the software build process, such as a compiled bundle, a package, or a source map.">build artifact</span> is like airline luggage with routing labels still attached. Even if the suitcase looks sealed, the tag can still tell you where it came from and where more material lives.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"npm package is published"},
+        {"highlight":"flow-actor-2","label":"A .map file ships with the package","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"The map references original TypeScript sources in R2","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Researchers can retrieve a source snapshot","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"The archive is framed for defensive analysis, not official release","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">P</div><span>Package</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">M</div><span>Map file</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">R</div><span>R2 source URLs</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">S</div><span>Snapshot</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">F</div><span>Framing</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+        <div class="flow-controls"><button class="btn flow-next-btn">Next Step</button><button class="btn flow-reset-btn">Restart</button><span class="flow-progress"></span></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The README describes the chain directly</h2>
+      <p>This is the core supply-chain lesson: the risk sits in the released package and its attached metadata, not only in the visible application behavior.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">SOURCE</span>
+          <pre><code><span class="code-line">[Chaofan Shou (@Fried_rice)](https://x.com/Fried_rice) publicly noted that Claude Code source material was reachable through a `.map` file exposed in the npm package:</span>
+<span class="code-line">&gt; **"Claude code source code has been leaked via a map file in their npm registry!"**</span>
+<span class="code-line">&gt;</span>
+<span class="code-line">&gt; — [@Fried_rice, March 31, 2026](https://x.com/Fried_rice/status/2038894956459290963)</span>
+<span class="code-line">The published source map referenced unobfuscated TypeScript sources hosted in Anthropic's R2 storage bucket, which made the `src/` snapshot publicly downloadable.</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">A public observer points to a .map file inside the npm package.</p>
+            <p class="tl">The report is tied to an exact date: March 31, 2026.</p>
+            <p class="tl">The map is not just debugging noise; it points back to unobfuscated TypeScript sources.</p>
+            <p class="tl">That is how a shipped package can unintentionally expose far more than the bundle itself suggests.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-warning">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">Defensive Lesson</strong>
+          <p>If you only inspect the top-level bundle, you can miss the real exposure path. Release review has to include source maps, metadata, and referenced storage locations.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: where should a release audit look first?</h2>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. A release audit has to inspect the shipped package and attached metadata because that is where accidental source exposure can happen." data-explanation-wrong="Not quite. User-visible features matter, but the key lesson here is that package artifacts and metadata can reveal hidden source paths.">
+          <h3 class="quiz-question">Your team wants to prevent the same class of exposure. What should you explicitly audit before publishing?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only the README and marketing site, because the public-facing text controls what users can see</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only runtime network calls, because static files are harmless if the app works</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The published package contents, source maps, and any external URLs or storage locations they reference</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">How to Analyze Without Overclaiming</h1>
+      <p class="module-subtitle">The most ethical sentence in a research course is often “this snapshot suggests.” It keeps facts, inferences, and value judgments from collapsing into one misleading claim.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Wording is a chain-of-custody problem</h2>
+      <p>Think of your write-up like evidence labels in a forensic lab. Each claim needs the right tag: what the file explicitly says, what you infer from code structure, and what ethical judgment you are adding on top.</p>
+      <div class="chat-window animate-in" id="chat-language">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="snapshot" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-1)">S</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Snapshot</span><p>I can show you code, comments, and repository wording from this archive.</p></div></div>
+          <div class="chat-message" data-msg="1" data-sender="researcher" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-2)">R</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-2)">Researcher</span><p>Then I should say what the snapshot shows, not what a vendor officially guarantees.</p></div></div>
+          <div class="chat-message" data-msg="2" data-sender="editor" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-3)">E</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-3)">Editor</span><p>Right. Separate accessibility, legitimacy, and endorsement. They are not the same claim.</p></div></div>
+          <div class="chat-message" data-msg="3" data-sender="essay" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-4)">L</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-4)">Essay</span><p>Law sets a floor, not the full ethical answer.</p></div></div>
+        </div>
+        <div class="chat-typing" id="chat-language-typing" style="display:none"><div class="chat-avatar" id="chat-language-typing-avatar">?</div><div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>
+        <div class="chat-controls"><button class="btn chat-next-btn">Next Message</button><button class="btn chat-all-btn">Play All</button><button class="btn chat-reset-btn">Replay</button><span class="chat-progress"></span></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The companion essay explains the ethics gap</h2>
+      <p>An <span class="term" data-definition="An inference is a conclusion you draw from evidence rather than something directly stated. Good research marks inferences clearly so readers know where certainty ends.">inference</span> is allowed. But the essay argues that legal permissibility and social legitimacy are separate layers, so the course language should keep those layers visible.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">SOURCE</span>
+          <pre><code><span class="code-line">Both pieces treat legal permissibility as a proxy for social legitimacy.</span>
+<span class="code-line">But law only says what conduct it will not prevent-it does not certify that conduct as right.</span>
+<span class="code-line">Legality is a necessary condition; it is not a sufficient one.</span>
+<span class="code-line">If a court eventually rules in Blanchard's favor, that ruling will tell us what the law permits. It will not tell us that the act was right.</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Do not treat “the law allows this” as the end of the ethical conversation.</p>
+            <p class="tl">A legal answer tells you what the system will tolerate, not what a community should celebrate.</p>
+            <p class="tl">That is why responsible research writing keeps legality and legitimacy separate instead of blurring them together.</p>
+          </div>
+        </div>
+      </div>
+      <div class="badge-list">
+        <div class="badge-item"><code class="badge-code">safe wording</code><span class="badge-desc">This snapshot suggests the CLI contains these surfaces.</span></div>
+        <div class="badge-item"><code class="badge-code">risky wording</code><span class="badge-desc">Anthropic officially designed the product to work exactly this way.</span></div>
+        <div class="badge-item"><code class="badge-code">safe wording</code><span class="badge-desc">Publicly reachable does not automatically mean ethically unproblematic.</span></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: rewrite the claim more responsibly</h2>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. It distinguishes snapshot evidence from official guarantees and keeps the ethical framing open instead of collapsing it into a legal or product claim." data-explanation-wrong="Not quite. A responsible sentence should preserve uncertainty, separate evidence from inference, and avoid official-source framing.">
+          <h3 class="quiz-question">Which sentence best describes a permission behavior you observed in this repository?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>This snapshot suggests the CLI routes some tool requests through a permission system with rules, prompts, and classifiers.</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Anthropic officially guarantees that every Claude Code deployment uses this exact permission flow forever.</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because the code was reachable, there is no longer any meaningful ethical distinction to discuss.</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Security Surfaces Inside an Agent CLI</h1>
+      <p class="module-subtitle">Once you move past the exposure story, the codebase becomes a map of powerful action surfaces: shell execution, file mutation, web access, skills, background agents, and permission plumbing.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The tool registry is the attack-surface inventory</h2>
+      <p>A tool registry is like the equipment list in a machine room. Every extra lever expands what the model can ask for, so a defensive reader should scan this list before getting impressed by product polish.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export function getAllBaseTools(): Tools {</span>
+<span class="code-line">  return [</span>
+<span class="code-line">    AgentTool,</span>
+<span class="code-line">    TaskOutputTool,</span>
+<span class="code-line">    BashTool,</span>
+<span class="code-line">    ...(hasEmbeddedSearchTools() ? [] : [GlobTool, GrepTool]),</span>
+<span class="code-line">    ExitPlanModeV2Tool,</span>
+<span class="code-line">    FileReadTool,</span>
+<span class="code-line">    FileEditTool,</span>
+<span class="code-line">    FileWriteTool,</span>
+<span class="code-line">    NotebookEditTool,</span>
+<span class="code-line">    WebFetchTool,</span>
+<span class="code-line">    TodoWriteTool,</span>
+<span class="code-line">    WebSearchTool,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define the main list of actions the model may be able to use.</p>
+            <p class="tl">Include agent spawning, shell execution, and search.</p>
+            <p class="tl">Include reading and editing files, including notebooks.</p>
+            <p class="tl">Include web fetch and web search too.</p>
+            <p class="tl">From a security perspective, this is not a feature list. It is a list of places where trust must be earned.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Permissions are the checkpoint, not the whole boundary</h2>
+      <p>A <span class="term" data-definition="Permission infrastructure is the logic that decides whether a requested action should run, be denied, or require user approval.">permission system</span> is a guard booth between model intent and machine action. But the need for a guard booth tells you the machine room already contains dangerous equipment.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">S</div><h3 class="pattern-title">Shell</h3><p class="pattern-desc">Commands can read secrets, modify files, and reach networks when allowed.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">F</div><h3 class="pattern-title">Files</h3><p class="pattern-desc">Read, edit, and write tools turn model output into local state changes.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">W</div><h3 class="pattern-title">Web</h3><p class="pattern-desc">Fetch and search tools widen the system beyond the local machine.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 3"><div class="pattern-icon" style="background: var(--color-actor-4)">A</div><h3 class="pattern-title">Agents</h3><p class="pattern-desc">Subagents and background tasks multiply concurrency, scope, and coordination risk.</p></div>
+      </div>
+      <div class="callout callout-info">
+        <div class="callout-icon">i</div>
+        <div class="callout-content">
+          <strong class="callout-title">Research Habit</strong>
+          <p>When you study an agentic CLI, inventory the actions first, then study the safeguards. The safeguards matter, but they make sense only relative to the power being controlled.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: which feature raises the risk bar most directly?</h2>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. A shell execution surface can directly affect the local machine, so it is a high-value area for permission design, logging, and release review." data-explanation-wrong="Not quite. UI polish matters less than actions that can directly execute commands or mutate state on a machine.">
+          <h3 class="quiz-question">You only have time to review one new tool before a release. Which one most obviously deserves the strongest scrutiny?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A read-only progress display tool that just renders status text</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A shell execution tool that can run commands on the local machine</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A cosmetic theme selector that swaps colors in the UI</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Extensions, Remote Sessions, and Extra Blast Radius</h1>
+      <p class="module-subtitle">The snapshot suggests the CLI is not only a local terminal tool. MCP servers, plugins, and bridge sessions add more edges, more inputs, and more ways trust can fail.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Every new connection adds another customs desk</h2>
+      <p>An <span class="term" data-definition="Blast radius is the amount of damage a mistake or compromise can spread through a system. More integrations usually mean a larger blast radius if controls fail.">blast radius</span> grows when a system starts talking to outside helpers. Each helper might be useful, but each one also needs rules about identity, paths, sessions, and failure handling.</p>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Local CLI accepts a request</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Plugin or MCP layer extends behavior</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Remote session or auth state enters the loop</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Security review now has to cover more boundaries than the terminal alone</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The code shows defensive handling at those edges</h2>
+      <p>Short, boring-looking utility code is often where the real care lives. Here, the snapshot sanitizes plugin paths, recognizes expired MCP sessions, and handles the bridge child-process edge case differently for bundled and npm installs.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const sanitizedMarketplace = (marketplace || 'unknown').replace(</span>
+<span class="code-line">  /[^a-zA-Z0-9\\-_]/g,</span>
+<span class="code-line">  '-',</span>
+<span class="code-line">)</span>
+<span class="code-line">const sanitizedPlugin = (pluginName || pluginId).replace(</span>
+<span class="code-line">  /[^a-zA-Z0-9\\-_]/g,</span>
+<span class="code-line">  '-',</span>
+<span class="code-line">)</span>
+<span class="code-line">const sanitizedVersion = version.replace(/[^a-zA-Z0-9\\-_.]/g, '-')</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Turn marketplace, plugin, and version strings into safer path fragments.</p>
+            <p class="tl">Throw away weird characters that could confuse filesystem paths.</p>
+            <p class="tl">This is not glamorous code, but it is exactly the kind of edge-hardening a plugin system needs.</p>
+          </div>
+        </div>
+      </div>
+      <div class="badge-list">
+        <div class="badge-item"><code class="badge-code">MCP</code><span class="badge-desc">The client code defines auth and session-expiry errors because remote tool links can fail in their own ways.</span></div>
+        <div class="badge-item"><code class="badge-code">plugins</code><span class="badge-desc">Loader code sanitizes identifiers before turning them into cache paths.</span></div>
+        <div class="badge-item"><code class="badge-code">bridge</code><span class="badge-desc">Bridge code handles npm-installed child spawning differently so flags are not misinterpreted.</span></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: where does integration risk usually hide?</h2>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Integration risk often hides in path handling, auth recovery, transport glue, and lifecycle edge cases, not only in the visible feature description." data-explanation-wrong="Not quite. The highest-risk failures in extension systems often live in path sanitization, session handling, and transport glue around the feature.">
+          <h3 class="quiz-question">A team adds a plugin marketplace and remote MCP tools. Where should you expect subtle security bugs to show up first?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only in the marketing copy that describes the new integrations</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Mainly in the heading names of the new settings pages</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>In sanitization logic, auth/session recovery, transport edges, and child-process spawning details</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Defensive Takeaways for Builders and Researchers</h1>
+      <p class="module-subtitle">The end state is practical: audit release artifacts, design fail-closed edges, keep wording precise, and treat exposed-source analysis as a defensive exercise rather than a legitimacy shortcut.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Think like an airport safety review</h2>
+      <p>A release process is like airport security plus baggage handling plus incident reporting. You do not only check whether passengers behave; you inspect the luggage tags, the remote gates, the transfer desks, and the emergency procedures.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">1</div><h3 class="pattern-title">Audit artifacts</h3><p class="pattern-desc">Review packages, source maps, and referenced URLs before release, not after exposure.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">2</div><h3 class="pattern-title">Fail closed</h3><p class="pattern-desc">Prefer logic that blocks, sanitizes, or retries safely when an extension path or session state is uncertain.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">3</div><h3 class="pattern-title">Separate facts from claims</h3><p class="pattern-desc">Say what the snapshot shows, then mark what you infer, then mark what you judge ethically.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 3"><div class="pattern-icon" style="background: var(--color-actor-5)">4</div><h3 class="pattern-title">Document the edges</h3><p class="pattern-desc">Shell, files, MCP, plugins, bridge, auth, and telemetry all deserve explicit review and release notes.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Small bridge code captures a bigger release lesson</h2>
+      <p>Compatibility bugs and packaging bugs often look tiny in code. But they reveal a defensive mindset: shipping safely means accounting for the different environments your package can land in.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">function spawnScriptArgs(): string[] {</span>
+<span class="code-line">  if (isInBundledMode() || !process.argv[1]) {</span>
+<span class="code-line">    return []</span>
+<span class="code-line">  }</span>
+<span class="code-line">  return [process.argv[1]]</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Decide how child processes should be launched in this installation style.</p>
+            <p class="tl">Bundled binaries and npm installs do not behave the same way.</p>
+            <p class="tl">A safe release process remembers those boring differences because packaging details can break security assumptions too.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-accent">
+        <div class="callout-icon">A</div>
+        <div class="callout-content">
+          <strong class="callout-title">Big Picture</strong>
+          <p>Defensive research is useful when it improves future release hygiene and clearer public language. It becomes weaker when it treats accidental exposure as moral endorsement or as a reason to stop thinking carefully.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: what is the most responsible next step?</h2>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. The most responsible response combines technical hardening with precise language about what the snapshot is and is not." data-explanation-wrong="Not quite. The best next step is defensive: tighten the release process, document the exposed surfaces, and keep the analysis framed as a research snapshot.">
+          <h3 class="quiz-question">After studying this snapshot, what should a builder or researcher do next?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Treat public access as proof that the code should now be discussed exactly like official vendor documentation</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Audit release artifacts, reduce unnecessary exposure paths, review high-power surfaces, and keep all write-ups explicit about snapshot versus official claims</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Ignore packaging details and focus only on whether the app still works for end users</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

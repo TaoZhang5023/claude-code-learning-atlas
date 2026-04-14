@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills, Plugins, MCP, and Extensibility</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #2A7B9B;
+      --color-accent-hover: #1F6280;
+      --color-accent-light: #E4F2F7;
+      --color-accent-muted: #5A9DB8;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Skills, Plugins, MCP, and Extensibility</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Skill Format and Loading" role="tab" aria-label="Module 1: Skill Format and Loading"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="Skills as Commands" role="tab" aria-label="Module 2: Skills as Commands"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="SkillTool: Inline or Forked" role="tab" aria-label="Module 3: SkillTool: Inline or Forked"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="Delivery Channels and Trust" role="tab" aria-label="Module 4: Delivery Channels and Trust"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Plugins as Capability Bundles" role="tab" aria-label="Module 5: Plugins as Capability Bundles"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="MCP as External Extension" role="tab" aria-label="Module 6: MCP as External Extension"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Skill Format and Loading</h1>
+      <p class="module-subtitle">In this research snapshot, a skill is a small package of instructions. The loader treats it like a labeled field guide: find the folder, read <code>SKILL.md</code>, parse the label, then turn it into something the agent can use.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A skill starts as a folder with one important file</h2>
+      <p>Think of a <span class="term" data-definition="A skill is a reusable instruction package for an AI agent. It usually contains a SKILL.md file with metadata and step-by-step guidance.">skill</span> like a travel card in a transit wallet. The wallet can hold many cards, but each card needs a name and rules before the system knows when to tap it.</p>
+      <div class="file-tree animate-in">
+        <div class="ft-folder open">
+          <span class="ft-name">.claude/skills/</span>
+          <span class="ft-desc">where project or user skills can live</span>
+          <div class="ft-children">
+            <div class="ft-folder open">
+              <span class="ft-name">review-helper/</span>
+              <span class="ft-desc">the skill name comes from this folder</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">SKILL.md</span>
+                  <span class="ft-desc">the instruction file the loader expects</span>
+                </div>
+              </div>
+            </div>
+            <div class="ft-file">
+              <span class="ft-name">notes.md</span>
+              <span class="ft-desc">ignored in the skills directory format</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">i</div>
+        <div class="callout-content">
+          <strong class="callout-title">Why this matters when prompting</strong>
+          <p>If you ask an agent to create a skill, tell it to make a directory with <code>SKILL.md</code>. A loose markdown file in the skills folder is not enough for this loader.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The loader rejects loose files</h2>
+      <p>The <span class="term" data-definition="A loader is code that finds files, reads them, and converts them into objects the rest of the program can use.">loader</span> scans each entry. In this codebase, skills in a <code>/skills/</code> directory must be folders or symbolic links that contain <code>SKILL.md</code>.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">if (!entry.isDirectory() &amp;&amp; !entry.isSymbolicLink()) {</span>
+<span class="code-line">  // Single .md files are NOT supported in /skills/ directory</span>
+<span class="code-line">  return null</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line">const skillDirPath = join(basePath, entry.name)</span>
+<span class="code-line">const skillFilePath = join(skillDirPath, 'SKILL.md')</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">If this entry is not a folder and not a symlink, skip it.</p>
+            <p class="tl">The code says plain markdown files do not count here.</p>
+            <p class="tl">Return nothing for that entry.</p>
+            <p class="tl">End the rejection branch.</p>
+            <p class="tl">Build the path to the skill folder.</p>
+            <p class="tl">Then look for the exact file name <code>SKILL.md</code> inside it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Frontmatter becomes behavior knobs</h2>
+      <p><span class="term" data-definition="Frontmatter is metadata at the top of a markdown file, usually written between --- markers. It lets a text file carry machine-readable settings like description, model, or allowed tools.">Frontmatter</span> is the label on the card. It can change discoverability, model choice, tool access, hooks, path matching, and whether the skill should run in a separate agent.</p>
+      <div class="badge-list animate-in">
+        <div class="badge-item"><code class="badge-code">description</code><span class="badge-desc">what the skill does in plain language</span></div>
+        <div class="badge-item"><code class="badge-code">allowed-tools</code><span class="badge-desc">extra tools this skill may request</span></div>
+        <div class="badge-item"><code class="badge-code">model</code><span class="badge-desc">optional model override, unless set to inherit</span></div>
+        <div class="badge-item"><code class="badge-code">context: fork</code><span class="badge-desc">run the skill in a separate subagent context</span></div>
+      </div>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. The loader expects skill-name/SKILL.md for directory skills, so the AI should create a folder and put the instruction file inside it." data-explanation-wrong="Not quite. In this code path, a loose markdown file in /skills/ is skipped. The folder name becomes the skill name.">
+          <h3 class="quiz-question">You ask an AI agent to add a reusable project skill. Which instruction fits this loader?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Create <code>.claude/skills/review-helper.md</code> as one markdown file</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Create <code>.claude/skills/review-helper/SKILL.md</code></span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Put the instructions in the project README only</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">Skills as Commands</h1>
+      <p class="module-subtitle">A skill does not stay as a markdown file. In this codebase, it becomes a prompt command, then joins the same command registry as bundled skills, plugin commands, workflow commands, and built-in commands.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The command registry is the switchboard</h2>
+      <p>A <span class="term" data-definition="A registry is a central list of known things. Here it is the list the CLI checks to know which slash commands and prompt commands exist.">registry</span> is like an airport departure board. It does not fly the plane, but it decides which routes are visible and ready to board.</p>
+      <div class="chat-window" id="chat-module2">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="skills" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-1)">S</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Skill Loader</span><p>I found user, managed, project, and dynamic skills. I can hand you prompt commands.</p></div></div>
+          <div class="chat-message" data-msg="1" data-sender="plugin" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-2)">P</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-2)">Plugin Loader</span><p>I found plugin commands and plugin skills, but only from enabled plugins.</p></div></div>
+          <div class="chat-message" data-msg="2" data-sender="bundled" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-4)">B</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-4)">Bundled Skills</span><p>I registered built-in reusable workflows at startup.</p></div></div>
+          <div class="chat-message" data-msg="3" data-sender="registry" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-3)">R</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-3)">Command Registry</span><p>I will merge the sources, then filter by availability and enabled state.</p></div></div>
+          <div class="chat-message" data-msg="4" data-sender="tool" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-5)">T</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-5)">SkillTool</span><p>I only want prompt commands the model is allowed to invoke.</p></div></div>
+        </div>
+        <div class="chat-typing" id="chat-module2-typing" style="display:none"><div class="chat-avatar" id="chat-module2-typing-avatar">?</div><div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Multiple sources join one command list</h2>
+      <p>The <span class="term" data-definition="Memoization means caching the result of a function so repeated calls can reuse the answer instead of doing expensive work again.">memoized</span> command load is a merger. It gathers skill directories, plugin skills, bundled skills, plugin commands, workflow commands, and built-in commands.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">return [</span>
+<span class="code-line">  ...bundledSkills,</span>
+<span class="code-line">  ...builtinPluginSkills,</span>
+<span class="code-line">  ...skillDirCommands,</span>
+<span class="code-line">  ...workflowCommands,</span>
+<span class="code-line">  ...pluginCommands,</span>
+<span class="code-line">  ...pluginSkills,</span>
+<span class="code-line">  ...COMMANDS(),</span>
+<span class="code-line">]</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Return one combined command list.</p>
+            <p class="tl">Start with skills shipped in the app.</p>
+            <p class="tl">Add skills from built-in plugins.</p>
+            <p class="tl">Add skills loaded from skill directories.</p>
+            <p class="tl">Add workflow commands if that feature is present.</p>
+            <p class="tl">Add plugin slash commands.</p>
+            <p class="tl">Add plugin skills too.</p>
+            <p class="tl">Finally add the built-in command list.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Not every command is model-invocable</h2>
+      <p><span class="term" data-definition="Model-invocable means the AI model can call it itself through a tool, instead of only a human typing it as a slash command.">Model-invocable</span> skills are filtered. This matters because a visible slash command and an agent-callable skill are related, but not identical.</p>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Load all commands</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Keep prompt commands</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Drop disabled model invocation</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Require useful metadata for plugin and MCP entries</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. The registry can contain user-facing slash commands that the model should not proactively invoke." data-explanation-wrong="Not quite. User-facing and model-invocable are separate controls. A command can be available for humans while hidden from SkillTool.">
+          <h3 class="quiz-question">You want a slash command humans can type, but you do not want the model to call it by itself. Which setting should you ask the agent to add?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Remove the description entirely and hope it disappears</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Move it into the built-in command array</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Set <code>disable-model-invocation</code> in the command or skill metadata</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">SkillTool: Inline or Forked</h1>
+      <p class="module-subtitle">SkillTool is the model-facing door. The model names a skill, the tool checks that it exists and is allowed, then either injects the skill prompt inline or runs it in a separate subagent.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A skill invocation is a controlled handoff</h2>
+      <p>Picture a newsroom editor. A small correction stays at the editor desk; a full investigation gets assigned to a separate reporter. In this codebase, that is <span class="term" data-definition="Inline execution means the skill content is added to the current conversation, so the main agent continues with that extra instruction.">inline</span> versus <span class="term" data-definition="Forked execution means the skill runs in a separate subagent context, with its own transcript and result returned to the parent.">forked</span> execution.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Model asks SkillTool to run a named skill"},
+        {"highlight":"flow-actor-2","label":"SkillTool validates the name and permission state","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Inline path expands the slash command into messages","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Fork path starts a subagent and returns its result","packet":true,"from":"actor-2","to":"actor-4"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">M</div><span>Model</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">T</div><span>SkillTool</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">I</div><span>Inline prompt</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">A</div><span>Subagent</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click "Next Step" to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The fork switch is one field</h2>
+      <p>The key decision is small but powerful. If the <span class="term" data-definition="Context is the working conversation and state an agent sees. Changing context changes what information and constraints the agent carries into a task.">context</span> field says <code>fork</code>, SkillTool takes the subagent route.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">// Check if skill should run as a forked sub-agent</span>
+<span class="code-line">if (command?.type === 'prompt' &amp;&amp; command.context === 'fork') {</span>
+<span class="code-line">  return executeForkedSkill(</span>
+<span class="code-line">    command,</span>
+<span class="code-line">    commandName,</span>
+<span class="code-line">    args,</span>
+<span class="code-line">    context,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">This comment names the routing decision.</p>
+            <p class="tl">If the command is prompt-based and requests forked context,</p>
+            <p class="tl">return the forked skill execution path.</p>
+            <p class="tl">Pass the full command object.</p>
+            <p class="tl">Pass the resolved skill name.</p>
+            <p class="tl">Pass optional arguments.</p>
+            <p class="tl">Pass the current tool-use context.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">The practical rule</strong>
+          <p>Use inline for lightweight instruction. Use fork for work that should keep its own working memory, tool progress, and result boundary.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Permission still wraps the handoff</h2>
+      <p><span class="term" data-definition="A permission check decides whether an action is allowed, denied, or must ask the user first. It keeps agent actions from silently doing risky work.">Permission checks</span> do not vanish just because the model asks for a skill. Deny rules win first, allow rules can approve, safe-property skills may auto-allow, and otherwise the tool can ask.</p>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Forking protects the main thread and gives the workflow a clean result boundary." data-explanation-wrong="Not quite. Inline is best for lightweight extra instructions. A long investigative workflow is a better fit for forked execution.">
+          <h3 class="quiz-question">You are designing a skill that may read many files, run checks, and return a summary. Why might you choose <code>context: fork</code>?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because forked skills never need permission</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because it keeps the long workflow in a separate agent and returns a bounded result</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because inline skills cannot include markdown instructions</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Delivery Channels and Trust</h1>
+      <p class="module-subtitle">This snapshot suggests the same skill shape can arrive from several channels: bundled code, managed policy, user folders, project folders, plugins, or MCP resources. The trust boundary changes with the delivery channel.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Same package, different doorstep</h2>
+      <p>A <span class="term" data-definition="A trust boundary is the line where data or behavior moves from one level of control to another. Crossing it means the code should become more careful about validation and permissions.">trust boundary</span> is like a building security desk. A badge from your own office, a visitor pass, and a courier label may all open doors, but not the same doors.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">B</div>
+          <h3 class="pattern-title">Bundled</h3>
+          <p class="pattern-desc">Registered at startup from code that ships with the CLI snapshot.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">U</div>
+          <h3 class="pattern-title">User or Project</h3>
+          <p class="pattern-desc">Loaded from configured folders and gated by settings or policy.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">P</div>
+          <h3 class="pattern-title">Plugin</h3>
+          <p class="pattern-desc">Namespaced by plugin and accompanied by plugin manifest metadata.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4); --stagger-index: 3">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">M</div>
+          <h3 class="pattern-title">MCP</h3>
+          <p class="pattern-desc">Discovered from external servers, with extra restrictions on shell expansion.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">MCP skills get a special safety rule</h2>
+      <p><span class="term" data-definition="MCP means Model Context Protocol, a standard way for external servers to expose tools, resources, and prompts to an AI app.">MCP</span> skills are remote. In this loader, remote skill markdown is not allowed to execute inline shell snippets before being added to the prompt.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">// Security: MCP skills are remote and untrusted — never execute inline</span>
+<span class="code-line">// shell commands (!`…` / ```! … ```) from their markdown body.</span>
+<span class="code-line">// ${CLAUDE_SKILL_DIR} is meaningless for MCP skills anyway.</span>
+<span class="code-line">if (loadedFrom !== 'mcp') {</span>
+<span class="code-line">  finalContent = await executeShellCommandsInPrompt(</span>
+<span class="code-line">    finalContent,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">The comment states the security reason.</p>
+            <p class="tl">Remote markdown must not trigger shell execution.</p>
+            <p class="tl">The local skill directory variable does not apply there.</p>
+            <p class="tl">Only non-MCP skills enter this shell-expansion branch.</p>
+            <p class="tl">For allowed sources, expand shell snippets in the prompt.</p>
+            <p class="tl">Pass in the current prompt content.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-warning animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">A useful security smell</strong>
+          <p>If a remote extension wants to execute shell snippets just because its markdown says so, that is a trust-boundary problem. Use a real tool permission path instead.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Ask for the channel, not just the content</h2>
+      <p>When you direct an AI coding agent, include the <span class="term" data-definition="A delivery channel is the route by which a capability reaches the app, such as bundled code, local files, plugin manifests, or an MCP server.">delivery channel</span>. "Make a project skill" and "make a plugin skill" imply different names, paths, and trust assumptions.</p>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. MCP skills are remote, so this code deliberately avoids executing shell snippets embedded in their markdown body." data-explanation-wrong="Not quite. The special case is not about markdown style; it is about remote trust and avoiding shell execution from untrusted MCP skill content.">
+          <h3 class="quiz-question">A remote MCP server provides a skill resource whose markdown includes shell expansion syntax. What should this loader do?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Load the skill text, but do not execute inline shell commands from it</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Always run the shell snippet because it came from a server</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Convert the skill into a bundled skill automatically</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Plugins as Capability Bundles</h1>
+      <p class="module-subtitle">A plugin is bigger than a skill. In this codebase, a plugin can contribute commands, skills, agents, hooks, output styles, settings, and even MCP or LSP server configuration.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A plugin is a toolbox, not a single wrench</h2>
+      <p>A <span class="term" data-definition="A plugin is a packaged extension that adds behavior to an app through a defined interface. Here it may contain commands, skills, agents, hooks, and settings.">plugin</span> is like a camera bag: one bag can hold lenses, batteries, filters, and a manual. The loader opens the bag and records which compartments are present.</p>
+      <div class="file-tree animate-in">
+        <div class="ft-folder open">
+          <span class="ft-name">my-plugin/</span>
+          <span class="ft-desc">plugin root directory</span>
+          <div class="ft-children">
+            <div class="ft-folder"><span class="ft-name">.claude-plugin/</span><span class="ft-desc">manifest location</span></div>
+            <div class="ft-folder"><span class="ft-name">commands/</span><span class="ft-desc">slash command markdown</span></div>
+            <div class="ft-folder"><span class="ft-name">skills/</span><span class="ft-desc">skill directories with SKILL.md</span></div>
+            <div class="ft-folder"><span class="ft-name">agents/</span><span class="ft-desc">custom agent definitions</span></div>
+            <div class="ft-folder"><span class="ft-name">hooks/</span><span class="ft-desc">hook configuration</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The loader builds a plugin record</h2>
+      <p>The <span class="term" data-definition="A manifest is a metadata file that describes a package: its name, version, components, and configuration. Plugin manifests live in plugin.json in this codebase.">manifest</span> gives the plugin its identity. The loader then attaches paths for any components it detects or validates from the manifest.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const plugin: LoadedPlugin = {</span>
+<span class="code-line">  name: manifest.name, // Use name from manifest (or fallback)</span>
+<span class="code-line">  manifest, // Store full manifest for later use</span>
+<span class="code-line">  path: pluginPath, // Absolute path to plugin directory</span>
+<span class="code-line">  source, // Source identifier (e.g., "git:repo" or ".claude-plugin/name")</span>
+<span class="code-line">  repository: source, // For backward compatibility with Plugin Repository</span>
+<span class="code-line">  enabled, // Current enabled state</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Create the loaded plugin object.</p>
+            <p class="tl">Name it from the manifest, or fallback if needed.</p>
+            <p class="tl">Keep the whole manifest for later decisions.</p>
+            <p class="tl">Remember the absolute folder path.</p>
+            <p class="tl">Remember where the plugin came from.</p>
+            <p class="tl">Store the source again for older plugin repository code.</p>
+            <p class="tl">Record whether it is currently enabled.</p>
+            <p class="tl">Finish the object.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Plugin skills get plugin namespacing</h2>
+      <p><span class="term" data-definition="Namespacing means adding a prefix or grouping label so names do not collide. A plugin skill named pdf inside plugin docs can become docs:pdf instead of just pdf.">Namespacing</span> prevents collisions. A plugin skill name includes the plugin name, so many plugins can each provide a skill without all fighting over the same short name.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const skillName = `${pluginName}:${entry.name}`</span>
+<span class="code-line"></span>
+<span class="code-line">const file: PluginMarkdownFile = {</span>
+<span class="code-line">  filePath: skillFilePath,</span>
+<span class="code-line">  baseDir: dirname(skillFilePath),</span>
+<span class="code-line">  frontmatter,</span>
+<span class="code-line">  content: markdownContent,</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Name the skill as plugin name plus skill folder name.</p>
+            <p class="tl">Leave a visual gap before the file record.</p>
+            <p class="tl">Create the parsed markdown file object.</p>
+            <p class="tl">Remember the exact SKILL.md file path.</p>
+            <p class="tl">Remember the folder containing it.</p>
+            <p class="tl">Keep the parsed metadata.</p>
+            <p class="tl">Keep the markdown body.</p>
+            <p class="tl">Finish the file object.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. A plugin is the better package when you need several extension surfaces to travel together." data-explanation-wrong="Not quite. A skill is great for reusable prompt behavior, but a bundle of commands, agents, hooks, and settings fits the plugin shape.">
+          <h3 class="quiz-question">You want to ship two slash commands, three skills, a reviewer agent, and hooks as one installable unit. What should you build?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>One project skill with a very long <code>SKILL.md</code></span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>An MCP prompt only</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A plugin with manifest-backed components</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">MCP as External Extension</h1>
+      <p class="module-subtitle">MCP is the service boundary. Instead of just adding local markdown, external servers can contribute model-facing tools, prompt commands, skill resources, and read-only resources over a transport.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">MCP extends the outside edge</h2>
+      <p>Think of <span class="term" data-definition="A transport is the communication method used to connect two systems, such as local process stdio, HTTP, SSE, or WebSocket.">transport</span> like the road into a warehouse. The warehouse can still deliver tools and resources, but the road type changes how the client connects and what can fail.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">T</div>
+          <h3 class="pattern-title">Tools</h3>
+          <p class="pattern-desc">Callable actions the model can request through MCPTool wrappers.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">C</div>
+          <h3 class="pattern-title">Commands</h3>
+          <p class="pattern-desc">Prompt commands discovered from server prompt capabilities.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">S</div>
+          <h3 class="pattern-title">Skills</h3>
+          <p class="pattern-desc">Skill resources discovered when the feature and resources are enabled.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4); --stagger-index: 3">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">R</div>
+          <h3 class="pattern-title">Resources</h3>
+          <p class="pattern-desc">Server-owned content that can be listed or read through resource tools.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">A connected server is queried in parallel</h2>
+      <p>The <span class="term" data-definition="A capability is something a connected system says it can do. For MCP, capabilities can include tools, prompts, and resources.">capability</span> check decides what to fetch. If resources exist, the client can also discover MCP skills and add resource helper tools.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const [tools, mcpCommands, mcpSkills, resources] = await Promise.all([</span>
+<span class="code-line">  fetchToolsForClient(client),</span>
+<span class="code-line">  fetchCommandsForClient(client),</span>
+<span class="code-line">  feature('MCP_SKILLS') &amp;&amp; supportsResources</span>
+<span class="code-line">    ? fetchMcpSkillsForClient!(client)</span>
+<span class="code-line">    : Promise.resolve([]),</span>
+<span class="code-line">  supportsResources ? fetchResourcesForClient(client) : Promise.resolve([]),</span>
+<span class="code-line">])</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Fetch all MCP contribution types in parallel.</p>
+            <p class="tl">Ask the server for its model-callable tools.</p>
+            <p class="tl">Ask for prompt commands.</p>
+            <p class="tl">If MCP skills are enabled and resources are supported,</p>
+            <p class="tl">fetch skills from the connected client.</p>
+            <p class="tl">Otherwise return no skills.</p>
+            <p class="tl">Fetch resources only when the server supports them.</p>
+            <p class="tl">Finish the parallel fetch.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">Extension design rule</strong>
+          <p>Use MCP when the capability lives in a separate running service. Use a skill when the capability is reusable guidance for the agent.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Choose MCP when there is a server-shaped dependency</h2>
+      <p>An <span class="term" data-definition="A server is a program that waits for requests and responds with data or actions. MCP servers expose capabilities to AI clients through the MCP protocol.">MCP server</span> is appropriate when the agent needs to call an external index, browser, database, product API, or internal tool during a turn.</p>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. A separate document-indexing service that provides callable search is an MCP-shaped extension, not just prompt text." data-explanation-wrong="Not quite. A skill can teach the agent a workflow, but a live indexing service with callable actions belongs behind a tool or MCP server.">
+          <h3 class="quiz-question">You have a live document-indexing service with its own search endpoint. How should you expose it to the agent platform?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Paste the server URL into a project skill and stop there</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Wrap it as an MCP server or model-facing tool with permissions</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Add a bundled skill in the CLI source for every user</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

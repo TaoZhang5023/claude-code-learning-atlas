@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Agent Workflows and Teams</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #2D8B55;
+      --color-accent-hover: #226B41;
+      --color-accent-light: #E8F5EE;
+      --color-accent-muted: #5AAD7A;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Multi-Agent Workflows and Teams</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Agent Definitions" role="tab" aria-label="Module 1: Agent Definitions"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="The Launch Packet" role="tab" aria-label="Module 2: The Launch Packet"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Inside runAgent" role="tab" aria-label="Module 3: Inside runAgent"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="Background Workers" role="tab" aria-label="Module 4: Background Workers"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Teams and Swarms" role="tab" aria-label="Module 5: Teams and Swarms"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="Isolation Choices" role="tab" aria-label="Module 6: Isolation Choices"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Agent Definitions</h1>
+      <p class="module-subtitle">This snapshot suggests a Claude Code agent is a roster entry, not just a prompt. The definition says what kind of worker exists, what it can carry, and how much independence it gets.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Every worker starts as a roster card</h2>
+      <p>Think of agent definitions as a team roster. Each player has a position, a bag of allowed tools, and a few standing instructions before the game starts.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">B</div>
+          <h3 class="pattern-title">Built-in</h3>
+          <p class="pattern-desc">Ships with the product and can define dynamic prompts in code.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">P</div>
+          <h3 class="pattern-title">Plugin</h3>
+          <p class="pattern-desc">Comes from a plugin package and carries plugin metadata and trust boundaries.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">C</div>
+          <h3 class="pattern-title">Custom</h3>
+          <p class="pattern-desc">Loaded from user, project, or policy settings with frontmatter-defined behavior.</p>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">A</div>
+        <div class="callout-content">
+          <strong class="callout-title">Why this matters</strong>
+          <p>If you want an <span class="term" data-definition="An agent is a reusable worker profile for the model: prompt, tools, permissions, and behavior defaults bundled together.">agent</span> to be reusable, package the steady traits in the definition and leave one-off job details for the launch request.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The roster includes more than prompt text</h2>
+      <p>The shared type in <code>loadAgentsDir.ts</code> reads like a checklist for a serious worker profile. It covers tools, <span class="term" data-definition="MCP stands for Model Context Protocol. It is a way for external servers to offer tools, resources, and prompts to an AI agent.">MCP</span> servers, <span class="term" data-definition="Hooks are automatic bits of code that run around key events, such as startup or task completion, to add behavior without changing the main flow.">hooks</span>, memory, background mode, and isolation.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">  tools?: <span class="code-string">string</span>[]</span>
+<span class="code-line">  skills?: <span class="code-string">string</span>[]</span>
+<span class="code-line">  mcpServers?: AgentMcpServerSpec[]</span>
+<span class="code-line">  hooks?: HooksSettings</span>
+<span class="code-line">  permissionMode?: PermissionMode</span>
+<span class="code-line">  background?: <span class="code-keyword">boolean</span></span>
+<span class="code-line">  memory?: AgentMemoryScope</span>
+<span class="code-line">  isolation?: <span class="code-string">'worktree'</span> | <span class="code-string">'remote'</span></span>
+<span class="code-line">  omitClaudeMd?: <span class="code-keyword">boolean</span></span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Pick which tools the worker is allowed to use.</p>
+            <p class="tl">Preload named skills if this worker needs extra instructions.</p>
+            <p class="tl">Attach extra MCP servers for outside capabilities.</p>
+            <p class="tl">Register hooks that should run during this worker's session.</p>
+            <p class="tl">Choose a default permission stance.</p>
+            <p class="tl">Mark whether it should usually run in the background.</p>
+            <p class="tl">Choose what memory scope it can keep.</p>
+            <p class="tl">Declare whether it prefers a worktree or remote isolation mode.</p>
+            <p class="tl">Optionally drop bulky CLAUDE.md context for read-only helpers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Source order decides who wins</h2>
+      <p>Claude Code merges agent sources in a fixed order: built-in, plugin, user, project, flag, then managed policy. That means the same agent type can be overridden, but not randomly.</p>
+      <div class="flow-diagram animate-in">
+        <div class="flow-step">
+          <div class="flow-step-number">1</div>
+          <div class="flow-step-content">
+            <h3>Built-in baseline</h3>
+            <p>Start with bundled workers.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-number">2</div>
+          <div class="flow-step-content">
+            <h3>Plugin additions</h3>
+            <p>Allow packaged agent extensions.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-number">3</div>
+          <div class="flow-step-content">
+            <h3>User and project overrides</h3>
+            <p>Let local settings tailor behavior.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-number">4</div>
+          <div class="flow-step-content">
+            <h3>Managed policy last</h3>
+            <p>Organization policy gets the final word.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. The agent definition is where reusable defaults live: tools, hooks, memory, and isolation policy that should apply every time." data-explanation-wrong="Not quite. One-off task wording belongs in the spawn request. Reusable worker traits belong in the definition so every launch starts from the same contract.">
+          <h3 class="quiz-question">You want a review agent to always load one MCP server, start with plan-like permissions, and omit heavy CLAUDE.md context. Where should that live?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Inside each individual prompt you send to the worker</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>In the agent definition, because they are stable defaults</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only in the UI title, because titles tell the runtime how to behave</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">The Launch Packet</h1>
+      <p class="module-subtitle">The agent tool is dispatch. It takes a general worker definition and turns it into one specific assignment with a task, a route, and optional team wiring.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The dispatch form is rich on purpose</h2>
+      <p>Imagine a field operations form. You are not only saying “go do this.” You are also choosing who goes, whether they report later, whether they join a named team, and which working directory they should treat as home.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">  description: z.string().describe(<span class="code-string">'A short (3-5 word) description of the task'</span>),</span>
+<span class="code-line">  prompt: z.string().describe(<span class="code-string">'The task for the agent to perform'</span>),</span>
+<span class="code-line">  subagent_type: z.string().optional().describe(<span class="code-string">'The type of specialized agent to use for this task'</span>),</span>
+<span class="code-line">  model: z.enum([<span class="code-string">'sonnet'</span>, <span class="code-string">'opus'</span>, <span class="code-string">'haiku'</span>]).optional(),</span>
+<span class="code-line">  run_in_background: z.boolean().optional(),</span>
+<span class="code-line">  name: z.string().optional(),</span>
+<span class="code-line">  team_name: z.string().optional(),</span>
+<span class="code-line">  mode: permissionModeSchema().optional(),</span>
+<span class="code-line">  isolation: z.enum([<span class="code-string">'worktree'</span>]).optional(),</span>
+<span class="code-line">  cwd: z.string().optional()</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Give the job a short label so people can recognize it later.</p>
+            <p class="tl">Write the actual task instructions.</p>
+            <p class="tl">Optionally choose a specialist worker type.</p>
+            <p class="tl">Optionally override the model.</p>
+            <p class="tl">Decide whether it should finish later in the background.</p>
+            <p class="tl">Optionally give the worker a name.</p>
+            <p class="tl">Optionally attach that name to a team.</p>
+            <p class="tl">Optionally change the permission posture.</p>
+            <p class="tl">Optionally ask for an isolated worktree.</p>
+            <p class="tl">Optionally override the working directory.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">A named teammate is different from a plain subagent</h2>
+      <p>If both <code>team_name</code> and <code>name</code> are present, Claude Code treats the request as a teammate spawn. That means the worker becomes addressable later instead of being only a one-off helper.</p>
+      <div class="chat-window" id="chat-module2">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="leader" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Leader</span>
+              <p>I need a reviewer named Mina on team Atlas.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="1" data-sender="dispatcher" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">D</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">Dispatcher</span>
+              <p>Name plus team means this is a teammate, not an anonymous helper.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="2" data-sender="dispatcher" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">D</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">Dispatcher</span>
+              <p>I will register Mina so SendMessage can reach her later.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="3" data-sender="worker" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3)">M</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3)">Mina@Atlas</span>
+              <p>I’m live. Hand me review work, but don’t ask me to spawn my own team.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-typing" id="chat-module2-typing" style="display:none">
+          <div class="chat-avatar" id="chat-module2-typing-avatar">?</div>
+          <div class="chat-typing-dots">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">Flat rosters only</strong>
+          <p>The tool blocks nested teammate spawning. The snapshot’s team file expects one flat list, so a teammate cannot quietly become another team leader.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The API rejects a few combinations up front</h2>
+      <p>Some combinations sound powerful but create messy lifecycles. For example, an in-process teammate cannot spin up a background worker because its own life is tied to the leader’s process.</p>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Naming a worker and attaching it to a team makes it a persistent teammate you can route messages to later." data-explanation-wrong="Not quite. A plain subagent can do a job, but a named teammate exists as part of a team roster and can be addressed again.">
+          <h3 class="quiz-question">You want a reviewer you can talk to again mid-session. Which launch packet is the strongest fit?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only set <code>prompt</code> and hope the system remembers the worker</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Set <code>run_in_background</code> with no name, because background implies persistence</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Set <code>name</code> and <code>team_name</code> so the worker becomes a teammate</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Inside <code>runAgent</code></h1>
+      <p class="module-subtitle">Launching a worker is the easy part. The harder engineering job is trimming context, wiring tools, recording transcripts, and cleaning up so the parent thread does not accumulate junk.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Before the worker runs, baggage gets filtered</h2>
+      <p>Think of <code>runAgent</code> as airport security. Some baggage goes through, some is trimmed, and some gets tagged differently depending on the kind of worker you launched.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">const</span> shouldOmitClaudeMd =</span>
+<span class="code-line">  agentDefinition.omitClaudeMd &amp;&amp;</span>
+<span class="code-line">  !override?.userContext &amp;&amp;</span>
+<span class="code-line">  getFeatureValue_CACHED_MAY_BE_STALE(<span class="code-string">'tengu_slim_subagent_claudemd'</span>, <span class="code-keyword">true</span>)</span>
+<span class="code-line"><span class="code-keyword">const</span> { claudeMd: _omittedClaudeMd, ...userContextNoClaudeMd } =</span>
+<span class="code-line">  baseUserContext</span>
+<span class="code-line"><span class="code-keyword">const</span> resolvedUserContext = shouldOmitClaudeMd</span>
+<span class="code-line">  ? userContextNoClaudeMd</span>
+<span class="code-line">  : baseUserContext</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">First, decide whether this worker should drop the heavy CLAUDE.md bundle.</p>
+            <p class="tl">Only do that when the agent definition asks for it.</p>
+            <p class="tl">Do not override an explicit caller-provided user context.</p>
+            <p class="tl">Use a feature flag as the final gate.</p>
+            <p class="tl">Split the big user context into “everything except claudeMd.”</p>
+            <p class="tl">Start from the full user context object.</p>
+            <p class="tl">If trimming is enabled, use the lighter object.</p>
+            <p class="tl">Otherwise, keep the original full user context.</p>
+          </div>
+        </div>
+      </div>
+      <p>That same section also drops stale startup <span class="term" data-definition="Git status is a snapshot of repository changes. In this codebase, some subagents intentionally skip an old cached status so they can query fresh repo state only if they need it.">git status</span> for Explore and Plan agents. The point is not just saving tokens. It is avoiding stale baggage for read-only workers.</p>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The sidechain transcript is the worker’s notebook</h2>
+      <p>The parent thread should be able to resume or inspect a worker without replaying everything from memory. So <code>runAgent</code> immediately records initial messages and metadata, then appends each later recordable message as the job unfolds.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Build initial messages for the worker"},
+        {"highlight":"flow-actor-2","label":"Record sidechain transcript and metadata","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Enter the query loop","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Append each recordable message to the transcript","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Clear hooks, todos, transcript mapping, and shell tasks","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">P</div><span>Prompt</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">T</div><span>Transcript</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">Q</div><span>Query</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">A</div><span>Append</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">C</div><span>Cleanup</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Cleanup is part of correctness</h2>
+      <p>The <span class="term" data-definition="A transcript is the stored record of messages exchanged during an agent run. In this system, sidechain transcripts let subagents be resumed or inspected separately from the main thread.">transcript</span> subdirectory mapping, temporary todos, and background shell tasks all get cleaned up in the final block. That keeps long sessions from turning into a storage and state graveyard.</p>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Read-only workers do not need every operational rule from CLAUDE.md, and trimming stale git status avoids paying for noisy context they can re-fetch fresh if needed." data-explanation-wrong="Not quite. The slimming is intentional: it keeps exploratory workers lightweight and reduces the risk of stale or irrelevant baggage shaping their answers.">
+          <h3 class="quiz-question">Why would an Explore or Plan worker intentionally omit CLAUDE.md and stale git status?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because those workers are not allowed to read any repository context at all</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because lighter, fresher context is often better for read-only exploration</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because transcript recording only works when no context is passed</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Background Workers</h1>
+      <p class="module-subtitle">Some jobs should not hold the main conversation open. This snapshot turns them into tracked tasks with progress counters, output files, notifications, and optional remote sessions.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A background worker gets a task record, not just a promise</h2>
+      <p>Think of the background task system like a departures board. The worker leaves the gate, but the main terminal still needs live status, a claim ticket, and a clean way to cancel it.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">P</div>
+          <h3 class="pattern-title">Progress</h3>
+          <p class="pattern-desc">Track tool uses, token counts, and recent activities.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">O</div>
+          <h3 class="pattern-title">Output file</h3>
+          <p class="pattern-desc">Persist a place to inspect or resume the work later.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">N</div>
+          <h3 class="pattern-title">Notification</h3>
+          <p class="pattern-desc">Re-enter the main thread with a structured completion message.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4); --stagger-index: 3">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">K</div>
+          <h3 class="pattern-title">Kill path</h3>
+          <p class="pattern-desc">Abort safely and evict output when the user stops the work.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Completion comes back as a structured note</h2>
+      <p>When a local agent finishes, the system creates a task notification block with status, summary, output path, and optional usage or worktree details. That is how the main thread learns what happened without replaying the whole sidechain.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">const</span> message = <span class="code-string">`&lt;${TASK_NOTIFICATION_TAG}&gt;</span></span>
+<span class="code-line"><span class="code-string">&lt;${TASK_ID_TAG}&gt;${taskId}&lt;/${TASK_ID_TAG}&gt;</span></span>
+<span class="code-line"><span class="code-string">&lt;${OUTPUT_FILE_TAG}&gt;${outputPath}&lt;/${OUTPUT_FILE_TAG}&gt;</span></span>
+<span class="code-line"><span class="code-string">&lt;${STATUS_TAG}&gt;${status}&lt;/${STATUS_TAG}&gt;</span></span>
+<span class="code-line"><span class="code-string">&lt;${SUMMARY_TAG}&gt;${summary}&lt;/${SUMMARY_TAG}&gt;</span></span>
+<span class="code-line"><span class="code-string">&lt;/${TASK_NOTIFICATION_TAG}&gt;`</span></span>
+<span class="code-line"><span class="code-function">enqueuePendingNotification</span>({</span>
+<span class="code-line">  <span class="code-property">value</span>: message,</span>
+<span class="code-line">  <span class="code-property">mode</span>: <span class="code-string">'task-notification'</span></span>
+<span class="code-line">})</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Start building a machine-readable completion note.</p>
+            <p class="tl">Include the task ID so the system knows which worker this is.</p>
+            <p class="tl">Include the output file path for follow-up inspection.</p>
+            <p class="tl">Record whether the task completed, failed, or was stopped.</p>
+            <p class="tl">Attach a short human-readable summary line.</p>
+            <p class="tl">Close the notification block.</p>
+            <p class="tl">Queue the note to be delivered back into the main session.</p>
+            <p class="tl">Send the structured message as the notification value.</p>
+            <p class="tl">Mark it as a task notification so the receiver handles it correctly.</p>
+            <p class="tl">Finish the enqueue call.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Remote sessions add more preflight checks</h2>
+      <p>Remote launch is stricter. The code checks login state, cloud environment availability, git repo presence, git remote setup, GitHub app install, and policy blocks before it even tries to create the session.</p>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. Remote execution is useful when the work needs a separate environment or the task is long-running enough that cloud execution and polling are worth the extra setup." data-explanation-wrong="Not quite. Local backgrounding is lighter. Remote launch pays off when you actually need separate infrastructure, durability, or environment separation.">
+          <h3 class="quiz-question">When is a remote background worker stronger than a local background worker?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>When you need separate cloud execution and can satisfy the remote preconditions</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Whenever the task uses more than one tool call</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only when you want to hide the task from the user interface</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Teams and Swarms</h1>
+      <p class="module-subtitle">Multi-agent work becomes a team feature when workers have names, panes, identity, and a way to route permissions back through the leader.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A teammate is a named desk in the ops room</h2>
+      <p>Once a worker has a team name and personal name, Claude Code starts treating it like a desk in a newsroom. The leader can send more work to that desk later instead of spinning up a fresh anonymous helper every time.</p>
+      <div class="chat-window" id="chat-module5">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="leader" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Leader</span>
+              <p>Rae@Atlas, inspect the backend flow. Sol@Atlas, map the UI state.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="1" data-sender="rae" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">R</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">Rae@Atlas</span>
+              <p>I’ll stay read-only and send back risks.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="2" data-sender="sol" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3)">S</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3)">Sol@Atlas</span>
+              <p>I’m on the UI side. If I need permission, I’ll ask through the leader bridge.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="3" data-sender="system" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4)">P</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4)">Permission Bridge</span>
+              <p>Permission dialog routed back to the leader terminal.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-typing" id="chat-module5-typing" style="display:none">
+          <div class="chat-avatar" id="chat-module5-typing-avatar">?</div>
+          <div class="chat-typing-dots">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">There are multiple swarm backends</h2>
+      <p>The code supports in-process teammates and pane-based backends. In-process teammates use shared Node.js process isolation through <span class="term" data-definition="AsyncLocalStorage is a Node.js feature for storing per-request or per-task context without passing it through every function call manually.">AsyncLocalStorage</span>, while tmux and iTerm2 backends create visible panes with different layout rules.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">I</div>
+          <h3 class="pattern-title">In-process</h3>
+          <p class="pattern-desc">Fastest path. Same process, separate teammate context, no extra terminal app required.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">T</div>
+          <h3 class="pattern-title">tmux</h3>
+          <p class="pattern-desc">Pane-based teamwork, with leader-aware layouts inside tmux or a standalone swarm session outside it.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">2</div>
+          <h3 class="pattern-title">iTerm2</h3>
+          <p class="pattern-desc">Uses native split panes via the <code>it2</code> CLI and tracks session IDs for each teammate.</p>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">P</div>
+        <div class="callout-content">
+          <strong class="callout-title">Permission bridge</strong>
+          <p>The leader registers setter functions in a module-level bridge so in-process teammates can reuse the main permission dialog flow instead of inventing their own prompt channel.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Flat teams keep provenance simple</h2>
+      <p>The tool blocks nested teammates because the roster is intentionally flat. That means the leader always knows who belongs to the team, and permission or message routing does not become a family tree.</p>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Flat rosters keep identity, routing, and leader control understandable. Nested teammates would make provenance and permission flows much harder to reason about." data-explanation-wrong="Not quite. The restriction is architectural, not cosmetic. A flat team model keeps routing and supervision legible.">
+          <h3 class="quiz-question">Why does the tool forbid a teammate from spawning another teammate into the same team?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because more than two teammates would exceed the model context window</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because the swarm model expects a flat roster with clear leader provenance</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because pane backends cannot open more than one split pane</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Isolation Choices</h1>
+      <p class="module-subtitle">Not every worker needs the same room. This snapshot uses a gradient: same-thread help, local backgrounding, worktree isolation, and remote environments for the heaviest separation.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Choose the lightest room that is still safe</h2>
+      <p>Think of isolation like workshop zoning. Some jobs happen at your desk. Some need a side bench. Some need a sealed branch lab so they can make changes without touching the main build. A few deserve an entirely separate site.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">S</div>
+          <h3 class="pattern-title">Same process</h3>
+          <p class="pattern-desc">Fastest and cheapest. Best for read-only or short scoped work.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">B</div>
+          <h3 class="pattern-title">Background local</h3>
+          <p class="pattern-desc">Same machine, but now task state and notifications decouple the timing.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">W</div>
+          <h3 class="pattern-title">Worktree</h3>
+          <p class="pattern-desc">Separate git checkout for filesystem isolation while staying local.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4); --stagger-index: 3">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">R</div>
+          <h3 class="pattern-title">Remote</h3>
+          <p class="pattern-desc">Separate cloud environment plus remote task registration and polling.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Worktree isolation creates and then prunes a branch lab</h2>
+      <p>When <code>effectiveIsolation === 'worktree'</code>, the tool creates a new git worktree using a stable agent ID. Later, cleanup checks whether anything changed; if not, it deletes the worktree and clears the metadata so resume does not point at a dead directory.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">if</span> (effectiveIsolation === <span class="code-string">'worktree'</span>) {</span>
+<span class="code-line">  <span class="code-keyword">const</span> slug = <span class="code-string">`agent-${earlyAgentId.slice(0, 8)}`</span>;</span>
+<span class="code-line">  worktreeInfo = <span class="code-keyword">await</span> <span class="code-function">createAgentWorktree</span>(slug);</span>
+<span class="code-line">}</span>
+<span class="code-line"><span class="code-keyword">if</span> (headCommit) {</span>
+<span class="code-line">  <span class="code-keyword">const</span> changed = <span class="code-keyword">await</span> <span class="code-function">hasWorktreeChanges</span>(worktreePath, headCommit);</span>
+<span class="code-line">  <span class="code-keyword">if</span> (!changed) {</span>
+<span class="code-line">    <span class="code-keyword">await</span> <span class="code-function">removeAgentWorktree</span>(worktreePath, worktreeBranch, gitRoot);</span>
+<span class="code-line">  }</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Only enter this branch if the caller asked for worktree isolation.</p>
+            <p class="tl">Create a short stable slug from the early agent ID.</p>
+            <p class="tl">Make a new isolated git worktree for the worker.</p>
+            <p class="tl">Finish the setup block.</p>
+            <p class="tl">Later, if we know the starting commit, check for changes.</p>
+            <p class="tl">Ask git whether the isolated checkout diverged from that starting point.</p>
+            <p class="tl">If nothing changed, there is nothing worth keeping.</p>
+            <p class="tl">Delete the isolated worktree and branch metadata.</p>
+            <p class="tl">Finish the no-change cleanup block.</p>
+            <p class="tl">Finish the change-detection block.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Remote isolation is a different branch entirely</h2>
+      <p>The remote path does not just make a local clone. It runs eligibility checks, teleports the prompt into a remote session, registers a remote task, and returns a session URL plus output file path.</p>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. A worktree-isolated agent is the right middle ground when you want local execution but do not want the worker touching the main checkout directly." data-explanation-wrong="Not quite. Same-process workers are lighter, and full remote sessions are heavier. Worktrees are for local-but-isolated editing and inspection.">
+          <h3 class="quiz-question">When is a worktree-isolated agent the strongest fit?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>When you only need a read-only fact-finding pass over a few files</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>When you need full cloud execution and remote review polling</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>When you want local edits and git inspection without risking the main checkout</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

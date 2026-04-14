@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Course Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #faf7f2;
+      --color-bg-warm: #f5f0e8;
+      --color-bg-code: #1e1e2e;
+      --color-text: #2c2a28;
+      --color-text-secondary: #6b6560;
+      --color-text-muted: #9e9790;
+      --color-border: #e5dfd6;
+      --color-border-light: #eeebe5;
+      --color-surface: rgba(255, 255, 255, 0.82);
+      --color-surface-solid: #ffffff;
+      --color-surface-warm: #fdf9f3;
+      --color-accent: #d94f30;
+      --color-accent-hover: #c4432a;
+      --shadow-sm: 0 1px 2px rgba(44, 42, 40, 0.05);
+      --shadow-md: 0 8px 24px rgba(44, 42, 40, 0.08);
+      --shadow-lg: 0 18px 48px rgba(44, 42, 40, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 999px;
+      --content-width: 1180px;
+      --font-display: "Bricolage Grotesque", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top left, rgba(217, 79, 48, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(42, 123, 155, 0.10), transparent 26%),
+        linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-warm) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(44, 42, 40, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 42, 40, 0.025) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 72%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      position: relative;
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .eyebrow,
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 8px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: var(--shadow-sm);
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .top-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--color-text);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .hero-copy,
+    .hero-panel,
+    .path-card,
+    .course-card,
+    .footer-note {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-copy {
+      padding: 34px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(253, 249, 243, 0.9)),
+        radial-gradient(circle at top right, rgba(217, 79, 48, 0.10), transparent 42%);
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      background: rgba(217, 79, 48, 0.10);
+      color: var(--color-accent-hover);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      max-width: 12ch;
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 5.8rem);
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0 0 24px;
+      max-width: 64ch;
+      color: var(--color-text-secondary);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button-primary {
+      background: var(--color-accent);
+      color: #fff;
+    }
+
+    .button-primary:hover {
+      background: var(--color-accent-hover);
+    }
+
+    .button-secondary {
+      border-color: var(--color-border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--color-text);
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta-card {
+      padding: 14px 16px;
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .meta-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .meta-value {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .hero-panel {
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(30, 30, 46, 0.98), rgba(39, 39, 58, 0.96));
+      color: #f4f1eb;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -60px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 79, 48, 0.18), transparent 68%);
+    }
+
+    .panel-label {
+      display: inline-flex;
+      margin-bottom: 18px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.08);
+      color: #d5d1ca;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .panel-title {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .signal-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .signal-item {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .signal-code {
+      color: #f8ad94;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .signal-item strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #fff6ea;
+      font-size: 15px;
+    }
+
+    .signal-item span {
+      color: #cdc7bc;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .panel-note {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d5d1ca;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 560px;
+      color: var(--color-text-secondary);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .paths {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .path-card {
+      padding: 22px;
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .path-label {
+      display: inline-flex;
+      margin-bottom: 14px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .path-card h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 27px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .path-card p {
+      margin: 0 0 16px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    .path-stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .path-stack a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--color-border);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .path-stack a span {
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .course-card {
+      --accent: var(--color-accent);
+      --accent-soft: rgba(217, 79, 48, 0.10);
+      display: grid;
+      gap: 18px;
+      padding: 24px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(253, 249, 243, 0.86)),
+        var(--accent-soft);
+      position: relative;
+      overflow: hidden;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .course-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: var(--accent);
+    }
+
+    .course-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent);
+    }
+
+    .course-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .course-number {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .course-track {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .course-card h3 {
+      margin: 8px 0 8px;
+      max-width: 18ch;
+      font-family: var(--font-display);
+      font-size: 31px;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .course-reader,
+    .course-summary {
+      margin: 0;
+      color: var(--color-text-secondary);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .course-reader strong {
+      color: var(--color-text);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(44, 42, 40, 0.10);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .course-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .course-theme {
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .course-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .course-link:hover {
+      filter: brightness(0.92);
+    }
+
+    .footer-note {
+      padding: 20px 22px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--color-text-secondary);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .footer-note code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--color-text);
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .paths,
+      .course-grid,
+      .hero-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1,
+      .course-card h3 {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        padding-inline: 16px;
+      }
+
+      .hero-copy,
+      .hero-panel,
+      .path-card,
+      .course-card,
+      .footer-note {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .hero-copy {
+        padding-top: 24px;
+        padding-bottom: 24px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.6rem, 13vw, 4rem);
+      }
+
+      .hero p {
+        font-size: 16px;
+      }
+
+      .signal-item {
+        grid-template-columns: 1fr;
+      }
+
+      .course-footer {
+        align-items: stretch;
+      }
+
+      .course-link,
+      .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <div class="eyebrow-group">
+        <div class="eyebrow">Claude Code Research Snapshot</div>
+        <div class="stat-pill">7 Courses</div>
+        <div class="stat-pill">3 Learning Tracks</div>
+      </div>
+      <a class="top-link" href="#courses">Jump to Course Atlas</a>
+    </div>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-kicker">Course Atlas</div>
+        <h1>Learn Claude Code like an operator, not a tourist.</h1>
+        <p>
+          These courses are built from the same repository snapshot, but each one isolates a different control surface:
+          prompting, internal architecture, extensibility, permissions, team workflows, and defensive research.
+          The homepage now acts like a field guide into that system instead of a generic card catalog.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="use-claude-code-more-efficiently/index.html">Start with Practical Usage</a>
+          <a class="button button-secondary" href="#paths">Browse by Learning Track</a>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-card">
+            <span class="meta-label">Best For</span>
+            <div class="meta-value">Builders who want sharper prompts, clearer architecture intuition, and fewer agent dead ends.</div>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Format</span>
+            <div class="meta-value">Standalone HTML courses with diagrams, code translation, and quizzes.</div>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Coverage</span>
+            <div class="meta-value">From user workflow habits all the way down to registries, permissions, and extension surfaces.</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <div class="panel-label">How To Navigate</div>
+        <h2 class="panel-title">Pick the layer you need to steer.</h2>
+        <div class="signal-list">
+          <div class="signal-item">
+            <div class="signal-code">Layer 01</div>
+            <div>
+              <strong>Use it better</strong>
+              <span>Start with prompt hygiene, context handling, slash commands, and subagent habits before diving into internals.</span>
+            </div>
+          </div>
+          <div class="signal-item">
+            <div class="signal-code">Layer 02</div>
+            <div>
+              <strong>Understand the engine</strong>
+              <span>Move into startup flow, registries, the query loop, and extension systems when you need architectural control.</span>
+            </div>
+          </div>
+          <div class="signal-item">
+            <div class="signal-code">Layer 03</div>
+            <div>
+              <strong>Control risk</strong>
+              <span>Study permissions, source exposure, and multi-agent coordination when the stakes move from convenience to safety.</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel-note">
+          Recommended order for most people: start with practical usage, then architecture, then safety and multi-agent systems.
+        </div>
+      </aside>
+    </section>
+
+    <section id="paths">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Learning Tracks</span>
+          <h2>Choose the entry point that matches your job.</h2>
+        </div>
+        <p>
+          The same repo can teach very different things depending on whether you are trying to use Claude Code well,
+          engineer agent systems, or understand where the sharp edges are.
+        </p>
+      </div>
+
+      <div class="paths">
+        <article class="path-card">
+          <div class="path-label" style="background: rgba(42, 123, 155, 0.12); color: #1f6280;">Track A</div>
+          <h3>Practical Builder</h3>
+          <p>For vibe coders and heavy users who want cleaner instructions, better context discipline, and fewer confused agent loops.</p>
+          <div class="path-stack">
+            <a href="use-claude-code-more-efficiently/index.html">Use Claude Code More Efficiently <span>Start here</span></a>
+            <a href="skills-plugins-mcp-extensibility/index.html">Skills, Plugins, MCP, and Extensibility <span>Then expand</span></a>
+          </div>
+        </article>
+
+        <article class="path-card">
+          <div class="path-label" style="background: rgba(217, 79, 48, 0.12); color: #c4432a;">Track B</div>
+          <h3>Systems Reader</h3>
+          <p>For people tracing how the CLI actually works so they can reason about registries, query loops, and reusable patterns.</p>
+          <div class="path-stack">
+            <a href="claude-code-under-the-hood/index.html">Claude Code Under the Hood <span>Architecture map</span></a>
+            <a href="claude-code-agent-patterns/index.html">Agent Engineering Patterns From Claude Code <span>Patterns library</span></a>
+          </div>
+        </article>
+
+        <article class="path-card">
+          <div class="path-label" style="background: rgba(45, 139, 85, 0.12); color: #226b41;">Track C</div>
+          <h3>Risk and Coordination</h3>
+          <p>For advanced builders studying permissions, isolation, background workers, and the security implications of agent tooling.</p>
+          <div class="path-stack">
+            <a href="permission-and-safety-systems/index.html">Permission and Safety Systems <span>Control plane</span></a>
+            <a href="multi-agent-workflows-and-teams/index.html">Multi-Agent Workflows and Teams <span>Coordination model</span></a>
+            <a href="source-exposure-ethics-defensive-research/index.html">Source Exposure, Ethics, and Defensive Research <span>Defensive lens</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="courses">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Course Atlas</span>
+          <h2>Seven ways into the same codebase.</h2>
+        </div>
+        <p>
+          Each card keeps the course’s own accent and audience, so the hub previews the tone of the course you are about to enter.
+        </p>
+      </div>
+
+      <div class="course-grid">
+        <article class="course-card" style="--accent: #2A7B9B; --accent-soft: rgba(42, 123, 155, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 1</div>
+              <h3>Use Claude Code More Efficiently</h3>
+            </div>
+            <div class="course-track">Practical Builder</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> vibe coders</p>
+          <p class="course-summary">Learn how Claude Code thinks so you can give sharper instructions, place work in the right channel, and avoid common stuck loops.</p>
+          <div class="chip-row">
+            <span class="chip">prompt vs slash command vs skill</span>
+            <span class="chip">subagents</span>
+            <span class="chip">context and compaction</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Usage mechanics</div>
+            <a class="course-link" href="use-claude-code-more-efficiently/index.html">Open Course</a>
+          </div>
+        </article>
+
+        <article class="course-card" style="--accent: #C2410C; --accent-soft: rgba(194, 65, 12, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 2</div>
+              <h3>Claude Code Under the Hood</h3>
+            </div>
+            <div class="course-track">Systems Reader</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> AI enthusiasts</p>
+          <p class="course-summary">Trace the architecture of a terminal-native coding agent from startup and registries through the query engine and its surrounding services.</p>
+          <div class="chip-row">
+            <span class="chip">CLI startup</span>
+            <span class="chip">tool registry</span>
+            <span class="chip">query loop</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Architecture map</div>
+            <a class="course-link" href="claude-code-under-the-hood/index.html">Open Course</a>
+          </div>
+        </article>
+
+        <article class="course-card" style="--accent: #2A7B9B; --accent-soft: rgba(42, 123, 155, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 3</div>
+              <h3>Agent Engineering Patterns From Claude Code</h3>
+            </div>
+            <div class="course-track">Systems Reader</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> AI engineers</p>
+          <p class="course-summary">Study reusable patterns for tool contracts, permission infrastructure, safe concurrency, context lifecycle, and subagent isolation.</p>
+          <div class="chip-row">
+            <span class="chip">tool contracts</span>
+            <span class="chip">streaming tools</span>
+            <span class="chip">subagent isolation</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Patterns library</div>
+            <a class="course-link" href="claude-code-agent-patterns/index.html">Open Course</a>
+          </div>
+        </article>
+
+        <article class="course-card" style="--accent: #2A7B9B; --accent-soft: rgba(42, 123, 155, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 4</div>
+              <h3>Skills, Plugins, MCP, and Extensibility</h3>
+            </div>
+            <div class="course-track">Practical Builder</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> power users and AI platform builders</p>
+          <p class="course-summary">Understand how lightweight prompt extensions differ from plugins, MCP servers, and the other extension surfaces around the CLI.</p>
+          <div class="chip-row">
+            <span class="chip">skill loading</span>
+            <span class="chip">plugin trust</span>
+            <span class="chip">MCP boundaries</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Extension surfaces</div>
+            <a class="course-link" href="skills-plugins-mcp-extensibility/index.html">Open Course</a>
+          </div>
+        </article>
+
+        <article class="course-card" style="--accent: #C2410C; --accent-soft: rgba(194, 65, 12, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 5</div>
+              <h3>Permission and Safety Systems</h3>
+            </div>
+            <div class="course-track">Risk and Coordination</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> AI engineers, security-minded enthusiasts</p>
+          <p class="course-summary">See how the tool lets the model act while still enforcing user control through modes, rules, classifiers, hooks, and async-agent handling.</p>
+          <div class="chip-row">
+            <span class="chip">permission context</span>
+            <span class="chip">dangerous auto rules</span>
+            <span class="chip">background agents</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Control plane</div>
+            <a class="course-link" href="permission-and-safety-systems/index.html">Open Course</a>
+          </div>
+        </article>
+
+        <article class="course-card" style="--accent: #2D8B55; --accent-soft: rgba(45, 139, 85, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 6</div>
+              <h3>Multi-Agent Workflows and Teams</h3>
+            </div>
+            <div class="course-track">Risk and Coordination</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> AI engineers, advanced vibe coders</p>
+          <p class="course-summary">Follow how Claude Code turns one assistant into named teammates, background workers, sidechain transcripts, and optional isolation layers.</p>
+          <div class="chip-row">
+            <span class="chip">agent launch packets</span>
+            <span class="chip">teams and swarms</span>
+            <span class="chip">worktree and remote isolation</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Coordination model</div>
+            <a class="course-link" href="multi-agent-workflows-and-teams/index.html">Open Course</a>
+          </div>
+        </article>
+
+        <article class="course-card" style="--accent: #D94F30; --accent-soft: rgba(217, 79, 48, 0.10);">
+          <div class="course-top">
+            <div>
+              <div class="course-number">Course 7</div>
+              <h3>Source Exposure, Ethics, and Defensive Research</h3>
+            </div>
+            <div class="course-track">Risk and Coordination</div>
+          </div>
+          <p class="course-reader"><strong>Reader:</strong> security researchers, AI enthusiasts, builders studying supply-chain risk</p>
+          <p class="course-summary">Use the repository's own framing to study source exposure responsibly, map the security surfaces of an agent CLI, and extract defensive release lessons.</p>
+          <div class="chip-row">
+            <span class="chip">source map exposure</span>
+            <span class="chip">language guardrails</span>
+            <span class="chip">supply-chain lessons</span>
+          </div>
+          <div class="course-footer">
+            <div class="course-theme">Defensive lens</div>
+            <a class="course-link" href="source-exposure-ethics-defensive-research/index.html">Open Course</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="footer-note">
+      This hub keeps the same research framing as the individual courses: it reflects a repository snapshot, not an official product manual.
+      When a card or course describes behavior, it is describing what this code snapshot suggests about Claude Code.
+      The visual system here intentionally borrows the course stack's typography, warm surfaces, dark operator panels, and accent-led navigation rather than introducing a separate homepage brand.
+    </section>
+  </main>
+</body>
+</html>

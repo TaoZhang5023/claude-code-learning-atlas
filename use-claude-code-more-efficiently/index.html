@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Use Claude Code More Efficiently</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #2A7B9B;
+      --color-accent-hover: #1F6280;
+      --color-accent-light: #E4F2F7;
+      --color-accent-muted: #5A9DB8;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Use Claude Code More Efficiently</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Choose the Right Lever" role="tab" aria-label="Module 1: Choose the Right Lever"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="After You Press Enter" role="tab" aria-label="Module 2: After You Press Enter"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Why Permissions Appear" role="tab" aria-label="Module 3: Why Permissions Appear"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="When to Use Subagents" role="tab" aria-label="Module 4: When to Use Subagents"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="How Context Gets Managed" role="tab" aria-label="Module 5: How Context Gets Managed"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="Prompting Patterns That Fit the Machine" role="tab" aria-label="Module 6: Prompting Patterns That Fit the Machine"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Choose the Right Lever</h1>
+      <p class="module-subtitle">This research snapshot suggests Claude Code is not one big chat box. It is closer to a train station switchboard: the same input can be routed to a prompt, a slash command, a skill, a tool, plan mode, or a subagent.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Start with the lever, not the wording</h2>
+      <p>When Claude Code feels stuck, the fix is often not a longer prompt. It is choosing the right <span class="term" data-definition="A route is the path your input takes through a program. Here, it means whether your text becomes a normal model prompt, a slash command, a shell command, or another kind of action.">route</span> for the job.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1); --stagger-index: 0">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">P</div>
+          <h3 class="pattern-title">Prompt</h3>
+          <p class="pattern-desc">Best for open-ended thinking, editing, explaining, and asking the main model to coordinate.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2); --stagger-index: 1">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">/</div>
+          <h3 class="pattern-title">Slash command</h3>
+          <p class="pattern-desc">Best when the CLI already has a named workflow, like review, compact, cost, memory, or config.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3); --stagger-index: 2">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">T</div>
+          <h3 class="pattern-title">Tool</h3>
+          <p class="pattern-desc">Best when the model needs to touch the outside world: files, shell, web, MCP, todos, or agents.</p>
+        </div>
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4); --stagger-index: 3">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">A</div>
+          <h3 class="pattern-title">Subagent</h3>
+          <p class="pattern-desc">Best for side quests: exploration, parallel review, background work, or specialist roles.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">A small registry decides what exists</h2>
+      <p>A <span class="term" data-definition="A registry is a central list of known things. In a CLI, it lets the program look up which commands or tools exist instead of hard-coding every decision in one giant if statement.">registry</span> is like a labeled tool wall. Claude Code can only use what is on the wall and currently allowed.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">export</span> <span class="code-keyword">function</span> getAllBaseTools(): Tools {</span>
+<span class="code-line">  <span class="code-keyword">return</span> [</span>
+<span class="code-line">    AgentTool,</span>
+<span class="code-line">    TaskOutputTool,</span>
+<span class="code-line">    BashTool,</span>
+<span class="code-line">    ...(hasEmbeddedSearchTools() ? [] : [GlobTool, GrepTool]),</span>
+<span class="code-line">    ExitPlanModeV2Tool,</span>
+<span class="code-line">    FileReadTool,</span>
+<span class="code-line">    FileEditTool,</span>
+<span class="code-line">    FileWriteTool,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">This function builds the master list of model-usable tools.</p>
+            <p class="tl">It starts returning an array, which is a plain ordered list.</p>
+            <p class="tl">The agent tool is one possible action.</p>
+            <p class="tl">Task output is another possible action.</p>
+            <p class="tl">Bash means shell commands can be available.</p>
+            <p class="tl">Search tools are added only when embedded search is not already present.</p>
+            <p class="tl">Plan mode has a tool-level exit path.</p>
+            <p class="tl">File reading can be made available.</p>
+            <p class="tl">File editing can be made available.</p>
+            <p class="tl">File writing can be made available.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">i</div>
+        <div class="callout-content">
+          <strong class="callout-title">Why this changes prompting</strong>
+          <p>If you know the lever, you can ask directly: "use plan mode first", "spawn a read-only explorer", or "run the review command" instead of hoping the model guesses.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Decision tree: which lever should you pull?</h2>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Is there a named workflow?</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Use a slash command</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Need repeatable behavior?</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Use or create a skill</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">5</div><p>Need parallel exploration?</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">6</div><p>Use a subagent</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Exploration is a separate job with a focused scope, so a subagent is a better lever than making the main thread wander." data-explanation-wrong="Not quite. A broad exploration task can consume context and distract the main thread. The architecture has subagents for this kind of side quest.">
+          <h3 class="quiz-question">You want Claude to inspect a codebase before editing, and you still want the main thread free to discuss the plan. What should you ask for?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Ask a longer normal prompt in the main thread</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Ask for a read-only exploration subagent with a narrow question</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Start with a shell command that edits files immediately</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">After You Press Enter</h1>
+      <p class="module-subtitle">Think of Enter as a mailroom scanner. It checks the shape of your message, attaches extra material, then decides whether it is bash, slash, or a regular prompt.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Your input becomes a routed package</h2>
+      <p>The file <code>processUserInput.ts</code> is the first big routing point. A <span class="term" data-definition="A function is a named piece of code that performs a job. You can think of it as a small machine with inputs and outputs.">function</span> named <code>processUserInput</code> starts the work, then hands off to a base processor.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"You press Enter in the terminal"},
+        {"highlight":"flow-actor-2","label":"Input is normalized and images are resized","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Attachments and IDE selection are collected","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"The router checks bash slash or prompt mode","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Hooks may add context or block the turn","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">U</div><span>User</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">N</div><span>Normalize</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">A</div><span>Attachments</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">R</div><span>Router</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">H</div><span>Hooks</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click "Next Step" to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The branch is visible in the code</h2>
+      <p>A <span class="term" data-definition="A branch is a choice point in code. It says: if this condition is true, go down this path; otherwise keep looking for another path.">branch</span> is the code version of a railway switch. Here, the branch checks whether your text is a shell command, a slash command, or a normal prompt.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-comment">// Bash commands</span></span>
+<span class="code-line"><span class="code-keyword">if</span> (inputString !== <span class="code-keyword">null</span> &amp;&amp; mode === <span class="code-string">'bash'</span>) {</span>
+<span class="code-line">  <span class="code-keyword">const</span> { processBashCommand } = <span class="code-keyword">await</span> <span class="code-keyword">import</span>(<span class="code-string">'./processBashCommand.js'</span>)</span>
+<span class="code-line">  <span class="code-keyword">return</span> addImageMetadataMessage(</span>
+<span class="code-line">    <span class="code-keyword">await</span> processBashCommand(</span>
+<span class="code-line">      inputString,</span>
+<span class="code-line">      precedingInputBlocks,</span>
+<span class="code-line">      attachmentMessages,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">This comment labels the shell-command path.</p>
+            <p class="tl">If there is text and the current mode says bash, use this branch.</p>
+            <p class="tl">Load the bash handler only when it is needed.</p>
+            <p class="tl">Return the bash result plus any image metadata.</p>
+            <p class="tl">Actually run the bash-command processor.</p>
+            <p class="tl">Send the typed command text into that processor.</p>
+            <p class="tl">Also pass any earlier image or text blocks.</p>
+            <p class="tl">Also pass attachment messages gathered earlier.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Hooks can stop the package before the model sees it</h2>
+      <p>A <span class="term" data-definition="A hook is a checkpoint where custom logic can run before or after an event. Here, it can add context or stop a prompt before it continues.">hook</span> is like a checkpoint gate. In this snapshot, user prompt submit hooks can add context, block the turn, or stop continuation.</p>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">!</div>
+        <div class="callout-content">
+          <strong class="callout-title">Practical prompt move</strong>
+          <p>If your prompt does not seem to reach the model, ask Claude to inspect whether slash routing, bridge safety, attachments, or prompt hooks are intercepting the input.</p>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. The router treats a leading slash specially unless slash commands are being skipped for a remote or plain-text path." data-explanation-wrong="Not quite. In this code path, leading slash is a routing signal before the normal prompt path.">
+          <h3 class="quiz-question">You type `/config` and Claude does not answer like a normal chat message. What is the best first explanation?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The input router recognized a slash command path</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The model got confused by punctuation</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The file registry deleted the command permanently</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Why Permissions Appear</h1>
+      <p class="module-subtitle">A permission prompt is not a random interruption. It is the toll booth between model intent and local action.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The model asks; the permission system decides</h2>
+      <p>A <span class="term" data-definition="A permission is a rule about whether software may perform an action. In coding agents, permissions matter because actions can read files, edit files, run shell commands, or contact services.">permission</span> prompt means a tool call is about to cross a boundary. This snapshot checks config, classifiers, coordinator handlers, swarm handlers, bridge callbacks, and finally interactive UI.</p>
+      <div class="chat-window animate-in" id="chat-permissions">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="model" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">M</div>
+            <div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Model</span><p>I want to run Bash with this command.</p></div>
+          </div>
+          <div class="chat-message" data-msg="1" data-sender="permission" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3)">P</div>
+            <div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-3)">Permission system</span><p>I will check rules before anything touches the shell.</p></div>
+          </div>
+          <div class="chat-message" data-msg="2" data-sender="config" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4)">C</div>
+            <div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-4)">Config</span><p>This might be allow, deny, or ask depending on the current mode.</p></div>
+          </div>
+          <div class="chat-message" data-msg="3" data-sender="user" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">U</div>
+            <div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-2)">User</span><p>If it reaches me, I decide whether this specific action is okay.</p></div>
+          </div>
+        </div>
+        <div class="chat-typing" id="chat-permissions-typing" style="display:none">
+          <div class="chat-avatar" id="chat-permissions-typing-avatar">?</div>
+          <div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>
+        </div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Allow, deny, ask</h2>
+      <p>The hook <code>useCanUseTool.tsx</code> turns each requested action into a decision. A <span class="term" data-definition="A hook in React is a reusable function that connects logic to UI state. Here, useCanUseTool connects tool permission decisions to the terminal UI.">React hook</span> can resolve immediately or queue an interactive prompt.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">if</span> (result.behavior === <span class="code-string">"allow"</span>) {</span>
+<span class="code-line">  <span class="code-keyword">if</span> (ctx.resolveIfAborted(resolve)) {</span>
+<span class="code-line">    <span class="code-keyword">return</span>;</span>
+<span class="code-line">  }</span>
+<span class="code-line">  <span class="code-keyword">if</span> (feature(<span class="code-string">"TRANSCRIPT_CLASSIFIER"</span>) &amp;&amp; result.decisionReason?.type === <span class="code-string">"classifier"</span> &amp;&amp; result.decisionReason.classifier === <span class="code-string">"auto-mode"</span>) {</span>
+<span class="code-line">    setYoloClassifierApproval(toolUseID, result.decisionReason.reason);</span>
+<span class="code-line">  }</span>
+<span class="code-line">  ctx.logDecision({</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">If the answer is allow, take the fast path.</p>
+            <p class="tl">Before resolving, check whether the request was canceled.</p>
+            <p class="tl">If canceled, stop here.</p>
+            <p class="tl">Close the cancellation check.</p>
+            <p class="tl">If transcript classifier logging applies, enter that branch.</p>
+            <p class="tl">Record the classifier approval reason.</p>
+            <p class="tl">Close the classifier branch.</p>
+            <p class="tl">Record the permission decision for logs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Denied tools disappear before the model uses them</h2>
+      <p>This is a subtle safety pattern: deny rules can filter tools before the model sees them. That means a <span class="term" data-definition="A deny rule is a configuration rule that blocks an action. Blocking before model exposure means the model is less likely to ask for a blocked action in the first place.">deny rule</span> is not only a runtime brake; it can shape the menu.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">export</span> <span class="code-keyword">function</span> filterToolsByDenyRules&lt;</span>
+<span class="code-line">  T <span class="code-keyword">extends</span> {</span>
+<span class="code-line">    name: string</span>
+<span class="code-line">    mcpInfo?: { serverName: string; toolName: string }</span>
+<span class="code-line">  },</span>
+<span class="code-line">&gt;(tools: <span class="code-keyword">readonly</span> T[], permissionContext: ToolPermissionContext): T[] {</span>
+<span class="code-line">  <span class="code-keyword">return</span> tools.filter(tool =&gt; !getDenyRuleForTool(permissionContext, tool))</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define a reusable filter for tool lists.</p>
+            <p class="tl">The tool must at least have a name.</p>
+            <p class="tl">The name is the main identifier.</p>
+            <p class="tl">MCP tools may also carry server and tool names.</p>
+            <p class="tl">Close the shape of the allowed input.</p>
+            <p class="tl">Accept a list of tools plus the current permission context.</p>
+            <p class="tl">Keep only tools that do not match a deny rule.</p>
+            <p class="tl">End the filter function.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Permission prompts are evidence that the tool boundary is active, not that the agent is broken." data-explanation-wrong="Not quite. Repeated prompts usually mean the model is trying to use a tool whose action is not already allowed by the current permission mode or rules.">
+          <h3 class="quiz-question">Claude keeps asking before running shell commands. What does that most likely tell you?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The model cannot understand shell commands</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The slash command registry failed to load</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The current permission mode or rules require approval for those actions</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">When to Use Subagents</h1>
+      <p class="module-subtitle">A subagent is a field reporter. You send it to gather or execute a focused job while the main conversation keeps its shape.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Subagents have their own job packet</h2>
+      <p>The file <code>AgentTool.tsx</code> shows the tool input: prompt, optional type, model, background mode, team name, permission mode, isolation, and working directory. That is a lot of steering surface.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">  prompt: z.string().describe(<span class="code-string">'The task for the agent to perform'</span>),</span>
+<span class="code-line">  subagent_type: z.string().optional().describe(<span class="code-string">'The type of specialized agent to use for this task'</span>),</span>
+<span class="code-line">  model: z.enum([<span class="code-string">'sonnet'</span>, <span class="code-string">'opus'</span>, <span class="code-string">'haiku'</span>]).optional().describe(<span class="code-string">"Optional model override for this agent. Takes precedence over the agent definition's model frontmatter. If omitted, uses the agent definition's model, or inherits from the parent."</span>),</span>
+<span class="code-line">  run_in_background: z.boolean().optional().describe(<span class="code-string">'Set to true to run this agent in the background. You will be notified when it completes.'</span>)</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Every subagent needs a task prompt.</p>
+            <p class="tl">You can request a specialist role, not just a generic helper.</p>
+            <p class="tl">You can override which model the worker uses.</p>
+            <p class="tl">You can ask it to run in the background and report back later.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-accent animate-in">
+        <div class="callout-icon">AI</div>
+        <div class="callout-content">
+          <strong class="callout-title">Tell Claude the boundary</strong>
+          <p>Good subagent prompts are small and scoped: "read these files and report risks" beats "figure out the whole app".</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Workers can get separate tools and permissions</h2>
+      <p>A <span class="term" data-definition="A worker is a separate agent or process responsible for a bounded task. In this course, it means a subagent launched by the main Claude Code session.">worker</span> is not just a copy of the main thread. This snapshot assembles the worker tool pool from the worker permission context.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">const</span> workerPermissionContext = {</span>
+<span class="code-line">  ...appState.toolPermissionContext,</span>
+<span class="code-line">  mode: selectedAgent.permissionMode ?? <span class="code-string">'acceptEdits'</span></span>
+<span class="code-line">};</span>
+<span class="code-line"><span class="code-keyword">const</span> workerTools = assembleToolPool(workerPermissionContext, appState.mcp.tools);</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Start building the worker permission setup.</p>
+            <p class="tl">Copy the parent session permission context.</p>
+            <p class="tl">Use the selected agent mode, or fall back to accepting edits.</p>
+            <p class="tl">Finish the new context object.</p>
+            <p class="tl">Build the worker tool list from that context and the MCP tools.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Use subagents when parallel attention helps</h2>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">E</div><h3 class="pattern-title">Exploration</h3><p class="pattern-desc">Ask one agent to map a subsystem while the main thread plans the change.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">R</div><h3 class="pattern-title">Review</h3><p class="pattern-desc">Ask another agent to inspect risk after implementation without overwriting your edits.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">B</div><h3 class="pattern-title">Background</h3><p class="pattern-desc">Send longer work away when you do not need each intermediate step in the main turn.</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. A narrow explorer can gather facts without making edits or bloating the main discussion." data-explanation-wrong="Not quite. This is a good moment to isolate exploration from implementation so the main conversation remains focused.">
+          <h3 class="quiz-question">You are about to refactor a subsystem you do not understand. What is the strongest subagent request?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Spawn a read-only explorer to map responsibilities and report risks</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Ask a worker to edit every related file immediately</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Ask the main thread to ignore the unknown subsystem</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">How Context Gets Managed</h1>
+      <p class="module-subtitle">Context is the workbench. Claude Code lays out instructions, git status, memory files, current date, conversation history, and tool results. When the bench gets crowded, compaction starts clearing space.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The session starts with helpful context</h2>
+      <p>A <span class="term" data-definition="Context is the information sent to the model so it can answer correctly. It may include your prompt, prior messages, files, tool results, project instructions, and environment details.">context</span> snapshot can include git status and CLAUDE.md memory. The model may sound smarter because the CLI quietly loaded the project map before your prompt.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">return</span> [</span>
+<span class="code-line">  <span class="code-string">`This is the git status at the start of the conversation. Note that this status is a snapshot in time, and will not update during the conversation.`</span>,</span>
+<span class="code-line">  <span class="code-string">`Current branch: ${branch}`</span>,</span>
+<span class="code-line">  <span class="code-string">`Main branch (you will usually use this for PRs): ${mainBranch}`</span>,</span>
+<span class="code-line">  ...(userName ? [<span class="code-string">`Git user: ${userName}`</span>] : []),</span>
+<span class="code-line">  <span class="code-string">`Status:\n${truncatedStatus || '(clean)'}`</span>,</span>
+<span class="code-line">  <span class="code-string">`Recent commits:\n${log}`</span>,</span>
+<span class="code-line">].join(<span class="code-string">'\n\n'</span>)</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Return a list of git-context lines.</p>
+            <p class="tl">Warn that this is only the starting snapshot.</p>
+            <p class="tl">Add the current branch name.</p>
+            <p class="tl">Add the main branch, useful for pull requests.</p>
+            <p class="tl">Add the configured git user if present.</p>
+            <p class="tl">Add a short git status.</p>
+            <p class="tl">Add recent commits.</p>
+            <p class="tl">Join the pieces with blank lines.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">CLAUDE.md is loaded unless disabled</h2>
+      <p>A <span class="term" data-definition="CLAUDE.md is a project instruction file commonly used to tell Claude Code how to work in a repository. It can include commands, conventions, architecture notes, and constraints.">CLAUDE.md</span> file is like a workshop note taped to the bench. It can steer answers before you type anything.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">const</span> claudeMd = shouldDisableClaudeMd</span>
+<span class="code-line">  ? <span class="code-keyword">null</span></span>
+<span class="code-line">  : getClaudeMds(filterInjectedMemoryFiles(<span class="code-keyword">await</span> getMemoryFiles()))</span>
+<span class="code-line">setCachedClaudeMdContent(claudeMd || <span class="code-keyword">null</span>)</span>
+<span class="code-line"><span class="code-keyword">return</span> {</span>
+<span class="code-line">  ...(claudeMd &amp;&amp; { claudeMd }),</span>
+<span class="code-line">  currentDate: <span class="code-string">`Today's date is ${getLocalISODate()}.`</span>,</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Set the CLAUDE.md content variable.</p>
+            <p class="tl">If disabled, use no CLAUDE.md content.</p>
+            <p class="tl">Otherwise load memory files and filter injected ones.</p>
+            <p class="tl">Cache that content for other logic.</p>
+            <p class="tl">Return user context.</p>
+            <p class="tl">Include CLAUDE.md only if it exists.</p>
+            <p class="tl">Always include the current date.</p>
+            <p class="tl">Close the returned context object.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Compaction is a pressure valve</h2>
+      <p>A <span class="term" data-definition="Compaction means replacing a long conversation with a shorter summary so the model has room to continue. It trades detail for space.">compaction</span> warning is like a suitcase zipper under strain. The system estimates tokens and can compact before the conversation hits a hard limit.</p>
+      <div class="badge-list animate-in">
+        <div class="badge-item"><code class="badge-code">CLAUDE.md</code><span class="badge-desc">Project guidance and memory added to the model context</span></div>
+        <div class="badge-item"><code class="badge-code">git status</code><span class="badge-desc">A start-of-session snapshot, not a live feed</span></div>
+        <div class="badge-item"><code class="badge-code">conversation</code><span class="badge-desc">Prior user and assistant messages that consume budget</span></div>
+        <div class="badge-item"><code class="badge-code">tool results</code><span class="badge-desc">Shell, file, search, web, and agent outputs that can grow quickly</span></div>
+        <div class="badge-item"><code class="badge-code">/compact</code><span class="badge-desc">Manual or automatic summary to regain room</span></div>
+      </div>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Large tool outputs consume context. Ask for a summary, narrow the scope, or compact before continuing." data-explanation-wrong="Not quite. Context pressure is usually about how much information is in the model window, not about the model forgetting on purpose.">
+          <h3 class="quiz-question">Claude starts losing track after many long command outputs. What is the most architecture-aware move?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Keep dumping full logs into the same turn</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Narrow future tool output or compact the conversation</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Assume git status is updating live every second</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Prompting Patterns That Fit the Machine</h1>
+      <p class="module-subtitle">Now you can prompt like an operator. Name the route, scope the tools, ask for plan mode when risk is high, and move side work into agents.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Use operational prompts</h2>
+      <p>An <span class="term" data-definition="An operational prompt tells the agent not only what outcome you want, but also how to route the work: plan first, read-only exploration, narrow file scope, tests to run, or permissions to avoid.">operational prompt</span> gives Claude Code the lever, boundary, and success condition. You are not writing poetry for the model; you are steering a tool-using system.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">1</div><h3 class="pattern-title">For risky work</h3><p class="pattern-desc">"Enter plan mode first. Do not edit files until you list the affected modules and test plan."</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">2</div><h3 class="pattern-title">For exploration</h3><p class="pattern-desc">"Spawn a read-only explorer to answer this codebase question. Keep the main thread focused on integration."</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">3</div><h3 class="pattern-title">For permissions</h3><p class="pattern-desc">"Use only read commands unless you need approval. Explain why any shell command is required."</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 3"><div class="pattern-icon" style="background: var(--color-actor-4)">4</div><h3 class="pattern-title">For long sessions</h3><p class="pattern-desc">"Summarize state before continuing. Keep tool outputs short and compact if context pressure appears."</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Commands and skills are merged into the user-facing menu</h2>
+      <p>A <span class="term" data-definition="A skill is a packaged instruction set that teaches the agent a reusable workflow. In Claude Code, skills can be loaded from user directories, bundled sources, plugins, or MCP-related sources.">skill</span> is not just a document. In this snapshot, skills can become commands and model-invocable capabilities.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-keyword">return</span> [</span>
+<span class="code-line">  ...bundledSkills,</span>
+<span class="code-line">  ...builtinPluginSkills,</span>
+<span class="code-line">  ...skillDirCommands,</span>
+<span class="code-line">  ...workflowCommands,</span>
+<span class="code-line">  ...pluginCommands,</span>
+<span class="code-line">  ...pluginSkills,</span>
+<span class="code-line">  ...COMMANDS(),</span>
+<span class="code-line">]</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Return the final command list.</p>
+            <p class="tl">Start with bundled skills.</p>
+            <p class="tl">Add built-in plugin skills.</p>
+            <p class="tl">Add skills from skill directories.</p>
+            <p class="tl">Add workflow commands.</p>
+            <p class="tl">Add plugin commands.</p>
+            <p class="tl">Add plugin-provided skills.</p>
+            <p class="tl">Add the built-in command registry.</p>
+            <p class="tl">Close the list.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Your new mental model</h2>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">A</div><p>Choose prompt or command</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">B</div><p>State tool scope</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">C</div><p>Use subagents for side quests</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">D</div><p>Watch permission signals</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">E</div><p>Manage context pressure</p></div>
+      </div>
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">OK</div>
+        <div class="callout-content">
+          <strong class="callout-title">The payoff</strong>
+          <p>When Claude Code stalls, ask which layer is stuck: routing, command registry, tool availability, permissions, subagent scope, or context budget.</p>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. That prompt names the mode, prevents premature edits, scopes exploration, and keeps context under control." data-explanation-wrong="Not quite. The best prompt gives Claude Code a route and boundaries, not just a vague outcome.">
+          <h3 class="quiz-question">You need a risky migration across many files. Which prompt best fits the architecture?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>"Just fix everything and run whatever commands you want."</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>"Do the migration. I will review later."</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>"Enter plan mode first, spawn a read-only explorer for impact analysis, then propose scoped edits and tests before changing files."</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Under the Hood</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #C2410C;
+      --color-accent-hover: #9A3412;
+      --color-accent-light: #FFF1E8;
+      --color-accent-muted: #EA7A3D;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Claude Code Under the Hood</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Startup and CLI Shell" role="tab" aria-label="Module 1: Startup and CLI Shell"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="Command Registry" role="tab" aria-label="Module 2: Command Registry"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Tool Registry" role="tab" aria-label="Module 3: Tool Registry"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="Query Engine" role="tab" aria-label="Module 4: Query Engine"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Query Loop" role="tab" aria-label="Module 5: Query Loop"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="Services and Extensions" role="tab" aria-label="Module 6: Services and Extensions"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Startup and CLI Shell</h1>
+      <p class="module-subtitle">This research snapshot suggests Claude Code starts like a theater crew opening a stage: wire the command-line shell, warm the props that can wait, then bring up the terminal-native REPL.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The shell is more than one prompt box</h2>
+      <p>The <span class="term" data-definition="A CLI is a command-line interface: a program you control by typing commands in a terminal instead of clicking buttons.">CLI</span> has to parse flags, load settings, assemble commands and tools, and decide whether this run is interactive or headless. A <span class="term" data-definition="A REPL is an interactive loop: read input, evaluate it, print a result, then wait for the next input. In Claude Code, it is the terminal chat experience.">REPL</span> is only the visible stage.</p>
+      <div class="arch-diagram animate-in">
+        <div class="arch-zone">
+          <h4 class="arch-zone-label">Startup Shell</h4>
+          <div class="arch-component" data-desc="Commander parses options like --print, --tools, --mcp-config, --resume, and --permission-mode."><div class="arch-icon">CLI</div><span>Commander</span></div>
+          <div class="arch-component" data-desc="setup() establishes cwd, permissions, session state, sockets, and trust-sensitive environment pieces."><div class="arch-icon">SET</div><span>Setup</span></div>
+        </div>
+        <div class="arch-zone">
+          <h4 class="arch-zone-label">Loaded Before Work</h4>
+          <div class="arch-component" data-desc="Commands and agent definitions are loaded alongside setup to keep startup responsive."><div class="arch-icon">REG</div><span>Commands + Agents</span></div>
+          <div class="arch-component" data-desc="Tools are filtered by mode, feature gates, and permission rules before the model can see them."><div class="arch-icon">TLS</div><span>Tool Pool</span></div>
+        </div>
+        <div class="arch-zone">
+          <h4 class="arch-zone-label">Visible Experience</h4>
+          <div class="arch-component" data-desc="The terminal UI renders after the startup-critical work is done; slower prefetches can run behind the user typing."><div class="arch-icon">UI</div><span>Ink REPL</span></div>
+        </div>
+        <div class="arch-description" id="arch-desc">Click any component to see its job.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Startup hides slow work behind typing time</h2>
+      <p>A good terminal app feels instant because it separates the <span class="term" data-definition="The critical path is the work that must finish before the user sees the first usable screen. Anything outside it should be delayed or parallelized.">critical path</span> from background warming. In this codebase, deferred prefetches run after first render.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export function startDeferredPrefetches(): void {</span>
+<span class="code-line">  if (isEnvTruthy(process.env.CLAUDE_CODE_EXIT_AFTER_FIRST_RENDER) ||</span>
+<span class="code-line">  isBareMode()) {</span>
+<span class="code-line">    return;</span>
+<span class="code-line">  }</span>
+<span class="code-line">  void initUser();</span>
+<span class="code-line">  void getUserContext();</span>
+<span class="code-line">  prefetchSystemContextIfSafe();</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define the work that can run after the first screen exists.</p>
+            <p class="tl">Skip it when startup timing is being measured or bare mode is on.</p>
+            <p class="tl">Bare mode means do not warm optional caches.</p>
+            <p class="tl">Exit early.</p>
+            <p class="tl">End the skip branch.</p>
+            <p class="tl">Start loading user data without waiting here.</p>
+            <p class="tl">Start loading user context without blocking the UI.</p>
+            <p class="tl">Warm system context only when it is safe to do so.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">i</div>
+        <div class="callout-content"><strong class="callout-title">Architecture clue</strong><p>When you see many `void` calls in startup code, it often means "start this promise, but do not make the user wait for it yet."</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Startup is a merge lane</h2>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Parse terminal flags</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Run setup</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Load commands and agents</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Assemble tools</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">5</div><p>Render REPL or run headless</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Warmup work is useful, but only after the first usable terminal screen is not waiting on it." data-explanation-wrong="Not quite. Startup-sensitive code tries to avoid blocking first render with work that can happen while the user is typing.">
+          <h3 class="quiz-question">A new feature needs to prefetch optional tips from disk. Where should it live if the data is not needed before the REPL appears?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Directly before setup finishes, so it always blocks startup</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>In a deferred prefetch path after first render</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Inside every tool call, so it refreshes constantly</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">Command Registry</h1>
+      <p class="module-subtitle">Commands are the terminal menu system. This snapshot suggests the menu is built from many shelves: bundled skills, user skills, plugin commands, workflow commands, and MCP prompt commands.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A command is a user-facing handle</h2>
+      <p>A <span class="term" data-definition="A registry is a central list of known things. Here, it is the list Claude Code searches when you type a slash command or when it needs prompt-command metadata.">registry</span> keeps command discovery out of one giant if statement. It is like an airport departures board: many airlines contribute flights, but travelers see one list.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">B</div><h3 class="pattern-title">Bundled Skills</h3><p class="pattern-desc">Capabilities shipped with the CLI and registered synchronously at startup.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">U</div><h3 class="pattern-title">User Skills</h3><p class="pattern-desc">Skill directories discovered from the local environment and project.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">P</div><h3 class="pattern-title">Plugins</h3><p class="pattern-desc">Installed or session-only extensions that contribute commands and skills.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 3"><div class="pattern-icon" style="background: var(--color-actor-4)">W</div><h3 class="pattern-title">Workflows</h3><p class="pattern-desc">Feature-gated workflow commands added only when that system is enabled.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The registry loads sources in parallel</h2>
+      <p>The code treats commands like mail from several addresses. It collects them, orders them, and keeps going if a non-critical source fails.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const loadAllCommands = memoize(async (cwd: string): Promise&lt;Command[]&gt; =&gt; {</span>
+<span class="code-line">  const [</span>
+<span class="code-line">    { skillDirCommands, pluginSkills, bundledSkills, builtinPluginSkills },</span>
+<span class="code-line">    pluginCommands,</span>
+<span class="code-line">    workflowCommands,</span>
+<span class="code-line">  ] = await Promise.all([</span>
+<span class="code-line">    getSkills(cwd),</span>
+<span class="code-line">    getPluginCommands(),</span>
+<span class="code-line">    getWorkflowCommands ? getWorkflowCommands(cwd) : Promise.resolve([]),</span>
+<span class="code-line">  ])</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Create a cached command loader for this working directory.</p>
+            <p class="tl">Prepare to receive several groups of commands.</p>
+            <p class="tl">Unpack skill-related command groups.</p>
+            <p class="tl">Also receive plugin slash commands.</p>
+            <p class="tl">Also receive workflow commands.</p>
+            <p class="tl">Start all those loading jobs together.</p>
+            <p class="tl">Load skills for the current directory.</p>
+            <p class="tl">Load commands contributed by plugins.</p>
+            <p class="tl">Load workflow commands only when that feature exists.</p>
+            <p class="tl">Finish the parallel collection.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Commands can disappear when state changes</h2>
+      <p>Some commands depend on <span class="term" data-definition="Auth state means what account or provider the user is currently signed in with. A command may be available for one account type but hidden for another.">auth state</span> or provider. That is why the code says availability must be re-evaluated after login changes.</p>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">A</div><p>Load possible commands</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">B</div><p>Check provider availability</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">C</div><p>Check feature enablement</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">D</div><p>Show one slash-command list</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Login can change which commands are valid, so a stale command list would show actions the user cannot run or hide actions they just unlocked." data-explanation-wrong="Not quite. The important clue is that command availability depends on account and provider state, not just static files.">
+          <h3 class="quiz-question">A user logs in during the session and a provider-specific command should now appear. What architectural behavior does the registry need?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Never reload commands once the process starts</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Show every command and let each one fail later</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Re-filter availability after auth state changes</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Tool Registry</h1>
+      <p class="module-subtitle">Tools are the model-facing control panel. Commands are what users type; tools are the actions the model may request after permissions, modes, feature gates, and MCP additions are considered.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The model only sees an allowed tool pool</h2>
+      <p>A <span class="term" data-definition="A tool is a structured action the model can ask the program to run, such as reading a file, editing a file, running Bash, searching the web, or calling an MCP server.">tool</span> is not just a function. It has a name, schema, permission behavior, enablement rules, and result format.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">F</div><h3 class="pattern-title">Feature gates</h3><p class="pattern-desc">Optional tools appear only when their feature or environment says they should exist.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">M</div><h3 class="pattern-title">Modes</h3><p class="pattern-desc">Simple mode and REPL mode narrow or wrap the visible tool list.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">D</div><h3 class="pattern-title">Deny rules</h3><p class="pattern-desc">Blanket denied tools are removed before the model can ask for them.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 3"><div class="pattern-icon" style="background: var(--color-actor-4)">MCP</div><h3 class="pattern-title">MCP tools</h3><p class="pattern-desc">External servers add tools after their own discovery and filtering.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">A base list is only the first draft</h2>
+      <p>The registry begins with a complete base list, then trims. Think of it like a hardware store catalog: the full catalog exists, but your aisle shows only stocked and approved items.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export function getAllBaseTools(): Tools {</span>
+<span class="code-line">  return [</span>
+<span class="code-line">    AgentTool,</span>
+<span class="code-line">    TaskOutputTool,</span>
+<span class="code-line">    BashTool,</span>
+<span class="code-line">    ...(hasEmbeddedSearchTools() ? [] : [GlobTool, GrepTool]),</span>
+<span class="code-line">    ExitPlanModeV2Tool,</span>
+<span class="code-line">    FileReadTool,</span>
+<span class="code-line">    FileEditTool,</span>
+<span class="code-line">    FileWriteTool,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define the master base tool list.</p>
+            <p class="tl">Return an ordered array.</p>
+            <p class="tl">Let the model request subagents.</p>
+            <p class="tl">Let it fetch task output.</p>
+            <p class="tl">Let it request shell commands.</p>
+            <p class="tl">Add search tools only when embedded search is absent.</p>
+            <p class="tl">Expose the plan-mode exit tool.</p>
+            <p class="tl">Expose file reading.</p>
+            <p class="tl">Expose file editing.</p>
+            <p class="tl">Expose file writing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Built-ins win conflicts for cache stability</h2>
+      <p>The <span class="term" data-definition="Prompt-cache stability means keeping the text and tool order sent to the model as consistent as possible, so cached prompt prefixes stay reusable.">prompt cache</span> cares about order. This snapshot sorts built-ins and MCP tools in separate partitions so new MCP tools do not reshuffle built-ins.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const byName = (a: Tool, b: Tool) =&gt; a.name.localeCompare(b.name)</span>
+<span class="code-line">return uniqBy(</span>
+<span class="code-line">  [...builtInTools].sort(byName).concat(allowedMcpTools.sort(byName)),</span>
+<span class="code-line">  'name',</span>
+<span class="code-line">)</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define alphabetical sorting by tool name.</p>
+            <p class="tl">Return a deduplicated list.</p>
+            <p class="tl">Keep sorted built-ins first, then append sorted MCP tools.</p>
+            <p class="tl">Use the name field to detect duplicates.</p>
+            <p class="tl">End the dedupe call.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. Keeping built-ins as a stable prefix protects cache keys while still allowing external MCP tools to join later." data-explanation-wrong="Not quite. The reason is not aesthetics. Tool order affects the prompt bytes and therefore downstream cache stability.">
+          <h3 class="quiz-question">Why should built-in tools stay before MCP tools instead of doing one flat alphabetical sort?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>So MCP additions do not invalidate built-in tool cache prefixes</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>So external tools can silently replace built-in tools</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>So the UI can show tools in random order</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Query Engine</h1>
+      <p class="module-subtitle">QueryEngine is the session ledger. It owns conversation state, usage, aborts, file cache, permission denial tracking, and the handoff into the lower-level query loop.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The engine preserves state across turns</h2>
+      <p>A <span class="term" data-definition="A turn is one user submission plus the model and tool work that follows from it. A conversation contains many turns.">turn</span> is not a fresh program. The engine keeps messages, file cache, usage, and denial history so the next turn has continuity.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export class QueryEngine {</span>
+<span class="code-line">  private config: QueryEngineConfig</span>
+<span class="code-line">  private mutableMessages: Message[]</span>
+<span class="code-line">  private abortController: AbortController</span>
+<span class="code-line">  private permissionDenials: SDKPermissionDenial[]</span>
+<span class="code-line">  private totalUsage: NonNullableUsage</span>
+<span class="code-line">  private hasHandledOrphanedPermission = false</span>
+<span class="code-line">  private readFileState: FileStateCache</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Declare the class that manages the query lifecycle.</p>
+            <p class="tl">Store the setup and dependency bundle.</p>
+            <p class="tl">Keep the editable conversation messages.</p>
+            <p class="tl">Keep the cancellation controller for the session.</p>
+            <p class="tl">Remember permission denials for SDK reporting.</p>
+            <p class="tl">Accumulate token and cost usage.</p>
+            <p class="tl">Track whether a special permission case was handled.</p>
+            <p class="tl">Keep file-read cache state across tool work.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Permissions are wrapped, not scattered</h2>
+      <p>Instead of making every caller remember denial tracking, the engine wraps <span class="term" data-definition="A callback is a function passed into another function so it can be called later at the right moment.">canUseTool</span>. That is like putting a turnstile counter at the entrance instead of asking every visitor to self-report.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const result = await canUseTool(</span>
+<span class="code-line">  tool,</span>
+<span class="code-line">  input,</span>
+<span class="code-line">  toolUseContext,</span>
+<span class="code-line">  assistantMessage,</span>
+<span class="code-line">  toolUseID,</span>
+<span class="code-line">  forceDecision,</span>
+<span class="code-line">)</span>
+<span class="code-line">if (result.behavior !== 'allow') {</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Ask the real permission system for a decision.</p>
+            <p class="tl">Tell it which tool is being requested.</p>
+            <p class="tl">Send the proposed tool input.</p>
+            <p class="tl">Send the current tool-use context.</p>
+            <p class="tl">Send the assistant message that requested it.</p>
+            <p class="tl">Send the unique tool-use ID.</p>
+            <p class="tl">Send any forced decision override.</p>
+            <p class="tl">Finish the permission call.</p>
+            <p class="tl">If the answer is anything other than allow, track it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Then it delegates to the query loop</h2>
+      <p>The engine is the ledger; <span class="term" data-definition="Delegation means one part of the program hands a specific job to another part that specializes in it.">delegation</span> sends the actual model-streaming and tool-turn machinery to `query`.</p>
+      <div class="flow-steps animate-in">
+        <div class="flow-step"><div class="flow-step-num">1</div><p>Receive prompt</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">2</div><p>Build user and system context</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">3</div><p>Wrap permission tracking</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-step-num">4</div><p>Yield messages from query</p></div>
+      </div>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Cross-turn state belongs in the engine; the loop can then focus on one active chain of model calls and tool results." data-explanation-wrong="Not quite. Throwing state into the streaming loop makes it harder to reuse, persist, and report session-level details.">
+          <h3 class="quiz-question">You need to report total usage and permission denials after a headless run. Where should that accounting live?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Inside every individual tool implementation</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>In the conversation-level engine that wraps each turn</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only in the terminal rendering component</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Query Loop</h1>
+      <p class="module-subtitle">The query loop is the conveyor belt: prepare context, compact if needed, stream model output, execute tool calls, attach results, refresh tools, and loop again if the model needs a follow-up.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A turn can become several model calls</h2>
+      <p>A coding agent is not just "send prompt, get answer." A model can emit <span class="term" data-definition="A tool_use block is structured model output that asks the host program to run a specific tool with specific input.">tool_use</span> blocks, then the host returns tool results, then the model continues with the new information.</p>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"User message enters the query loop"},
+        {"highlight":"flow-actor-2","label":"Context is trimmed, compacted, and prepared","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"The model streams assistant blocks","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Tool use blocks are executed","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Tool results feed the next model call","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">U</div><span>User</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">CTX</div><span>Context</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">AI</div><span>Model</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">T</div><span>Tools</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">↻</div><span>Follow-up</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click "Next Step" to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Compaction happens before the model call</h2>
+      <p>The loop protects the <span class="term" data-definition="A context window is the amount of text and tool data the model can consider at once. If it overflows, older information must be summarized, trimmed, or removed.">context window</span> before asking the model. That is like repacking a suitcase before reaching the airport scale.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const { compactionResult, consecutiveFailures } = await deps.autocompact(</span>
+<span class="code-line">  messagesForQuery,</span>
+<span class="code-line">  toolUseContext,</span>
+<span class="code-line">  {</span>
+<span class="code-line">    systemPrompt,</span>
+<span class="code-line">    userContext,</span>
+<span class="code-line">    systemContext,</span>
+<span class="code-line">    toolUseContext,</span>
+<span class="code-line">    forkContextMessages: messagesForQuery,</span>
+<span class="code-line">  },</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Ask the compaction service whether it needs to summarize or reduce context.</p>
+            <p class="tl">Give it the messages about to be sent.</p>
+            <p class="tl">Give it the current tool-use state.</p>
+            <p class="tl">Start the extra context bundle.</p>
+            <p class="tl">Include the system prompt.</p>
+            <p class="tl">Include user-level context.</p>
+            <p class="tl">Include system-level context.</p>
+            <p class="tl">Include tool-use context again for helpers.</p>
+            <p class="tl">Tell forked compaction which messages form the source window.</p>
+            <p class="tl">End the context bundle.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Tools are executed, then results become messages</h2>
+      <p>The loop chooses either the <span class="term" data-definition="A streaming executor starts tool work as tool requests arrive during the model stream, instead of waiting for the full model message to finish first.">streaming executor</span> or the batch tool runner. Then it normalizes tool output into user messages the model can read.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const toolUpdates = streamingToolExecutor</span>
+<span class="code-line">  ? streamingToolExecutor.getRemainingResults()</span>
+<span class="code-line">  : runTools(toolUseBlocks, assistantMessages, canUseTool, toolUseContext)</span>
+<span class="code-line"></span>
+<span class="code-line">for await (const update of toolUpdates) {</span>
+<span class="code-line">  if (update.message) {</span>
+<span class="code-line">    yield update.message</span>
+<span class="code-line">  }</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Choose where tool results will come from.</p>
+            <p class="tl">If streaming execution exists, drain its remaining results.</p>
+            <p class="tl">Otherwise run the collected tool calls as a batch.</p>
+            <p class="tl">Blank line in the source for readability.</p>
+            <p class="tl">Process each tool update as it arrives.</p>
+            <p class="tl">If the update contains a message,</p>
+            <p class="tl">yield it to the caller and transcript pipeline.</p>
+            <p class="tl">End the message branch.</p>
+            <p class="tl">End the update loop.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. A tool_use block is not the final answer; it creates a tool_result message and usually another model call with fresh evidence." data-explanation-wrong="Not quite. In an agent loop, the first model call can request actions. The final answer often comes after tool results are fed back.">
+          <h3 class="quiz-question">The model asks to read a file during a turn. What happens next in this architecture?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The query loop stops because model output is complete</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The file read is ignored until the next user prompt</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>The tool runs, its result becomes a message, and the model can continue</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Services and Extensions</h1>
+      <p class="module-subtitle">Around the loop sits a service ring: MCP, plugins, skills, bridge mode, analytics, settings, and context services. The agent shell is powerful because those systems can extend it without rewriting the center.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Extensions join through defined doors</h2>
+      <p>An <span class="term" data-definition="An extension is code or configuration that adds behavior to an app without changing the core loop directly. In this snapshot, plugins, skills, MCP servers, and bridge sessions all extend different surfaces.">extension</span> should enter through the right door. Plugins package local capabilities; MCP servers expose external tools, resources, and prompt commands; bridge mode connects remote work sessions.</p>
+      <div class="chat-window" id="chat-module6">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="core" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-1)">Q</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Query Loop</span><p>I can run a turn, but I need tools, commands, and context from the outside ring.</p></div></div>
+          <div class="chat-message" data-msg="1" data-sender="plugin" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-2)">P</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-2)">Plugin Loader</span><p>I will scan manifests, commands, agents, skills, hooks, and settings, then hand you enabled pieces.</p></div></div>
+          <div class="chat-message" data-msg="2" data-sender="mcp" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-3)">M</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-3)">MCP Client</span><p>I connect to servers and return discovered tools, prompt commands, skills, and resources.</p></div></div>
+          <div class="chat-message" data-msg="3" data-sender="bridge" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-4)">B</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-4)">Bridge</span><p>I manage remote sessions and heartbeats when work needs to run outside the local REPL path.</p></div></div>
+          <div class="chat-message" data-msg="4" data-sender="core" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-1)">Q</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Query Loop</span><p>Good. I will refresh the tool pool between turns so newly connected MCP tools can appear.</p></div></div>
+        </div>
+        <div class="chat-typing" id="chat-module6-typing" style="display:none"><div class="chat-avatar" id="chat-module6-typing-avatar">?</div><div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">MCP discovers capabilities per server</h2>
+      <p><span class="term" data-definition="MCP means Model Context Protocol, a standard way for external servers to expose tools, resources, and prompts to an AI application.">MCP</span> is not just "call an API." The client connects to configured servers, checks capabilities, then fetches tools, commands, skills, and resources.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const [tools, mcpCommands, mcpSkills, resources] = await Promise.all([</span>
+<span class="code-line">  fetchToolsForClient(client),</span>
+<span class="code-line">  fetchCommandsForClient(client),</span>
+<span class="code-line">  feature('MCP_SKILLS') &amp;&amp; supportsResources</span>
+<span class="code-line">    ? fetchMcpSkillsForClient!(client)</span>
+<span class="code-line">    : Promise.resolve([]),</span>
+<span class="code-line">  supportsResources</span>
+<span class="code-line">    ? fetchResourcesForClient(client)</span>
+<span class="code-line">    : Promise.resolve([]),</span>
+<span class="code-line">])</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Fetch every server-contributed category in parallel.</p>
+            <p class="tl">Ask the server which tools it exposes.</p>
+            <p class="tl">Ask which prompt commands it exposes.</p>
+            <p class="tl">If MCP skills are enabled and resources exist,</p>
+            <p class="tl">discover skills from the client.</p>
+            <p class="tl">Otherwise return no MCP skills.</p>
+            <p class="tl">If resources are supported,</p>
+            <p class="tl">fetch those resources.</p>
+            <p class="tl">Otherwise return no resources.</p>
+            <p class="tl">Finish the parallel fetch.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Plugins are packaged capability bundles</h2>
+      <p>A <span class="term" data-definition="A plugin is a packaged extension. In this snapshot, a plugin may contribute commands, agents, skills, hooks, output styles, settings, and metadata.">plugin</span> is closer to a toolbox with labeled compartments than a single command. The loader creates a plugin object, then detects optional directories and manifest fields.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const plugin: LoadedPlugin = {</span>
+<span class="code-line">  name: manifest.name,</span>
+<span class="code-line">  manifest,</span>
+<span class="code-line">  path: pluginPath,</span>
+<span class="code-line">  source,</span>
+<span class="code-line">  repository: source,</span>
+<span class="code-line">  enabled,</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Create the loaded plugin record.</p>
+            <p class="tl">Use the name from its manifest.</p>
+            <p class="tl">Keep the full manifest for later decisions.</p>
+            <p class="tl">Remember where the plugin lives on disk.</p>
+            <p class="tl">Remember where it came from.</p>
+            <p class="tl">Store the source again for compatibility.</p>
+            <p class="tl">Remember whether it is currently enabled.</p>
+            <p class="tl">Finish the plugin object.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. A new external service that owns runtime actions fits MCP better than a slash command alone, because it can expose model-facing tools and resources." data-explanation-wrong="Not quite. A slash command is user-facing text workflow. A service with callable actions and resources needs a model-facing extension surface.">
+          <h3 class="quiz-question">You want Claude Code to call a separate document-indexing server during turns. Which extension door best matches that shape?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A local-only slash command that expands to prompt text</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>An MCP server that contributes tools and resources</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>A startup telemetry event with no tool surface</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

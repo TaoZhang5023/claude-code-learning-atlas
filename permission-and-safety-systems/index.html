@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permission and Safety Systems</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #C2410C;
+      --color-accent-hover: #9A3412;
+      --color-accent-light: #FFF1E8;
+      --color-accent-muted: #EA8A5B;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Permission and Safety Systems</span>
+      <a href="../index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Home</a>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="Permission Context" role="tab" aria-label="Module 1: Permission Context"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="Rule Matching" role="tab" aria-label="Module 2: Rule Matching"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Dangerous Auto Rules" role="tab" aria-label="Module 3: Dangerous Auto Rules"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="Request Lifecycle" role="tab" aria-label="Module 4: Request Lifecycle"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Skill Permissions" role="tab" aria-label="Module 5: Skill Permissions"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="Async Agents" role="tab" aria-label="Module 6: Async Agents"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Permission Context</h1>
+      <p class="module-subtitle">This snapshot suggests Claude Code treats permissions as a live operating envelope: mode, rules, extra workspaces, and async-agent behavior travel together.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The context is the security badge</h2>
+      <p>Think of a <span class="term" data-definition="A permission context is the bundle of facts used to decide whether a tool may run. It includes the current mode, allow rules, deny rules, ask rules, and special async-agent settings.">permission context</span> like a building badge. It says which rooms are open, which rooms are blocked, and whether the guard can ask you a question.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">M</div><h3 class="pattern-title">Mode</h3><p class="pattern-desc">Default, plan, accept edits, bypass, dontAsk, and auto shape the first decision.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">R</div><h3 class="pattern-title">Rules</h3><p class="pattern-desc">Allow, deny, and ask lists sit beside the mode and can override broad behavior.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">A</div><h3 class="pattern-title">Async flags</h3><p class="pattern-desc">Background workers may avoid prompts or wait for automated checks first.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The type names the gates</h2>
+      <p>A <span class="term" data-definition="A type is a code-level description of the shape of a value. It helps the program and developer know which fields exist and what kind of data they contain.">type</span> is a blueprint. Here, the blueprint makes safety data explicit instead of hiding it inside scattered variables.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export type ToolPermissionContext = DeepImmutable&lt;{</span>
+<span class="code-line">  mode: PermissionMode</span>
+<span class="code-line">  additionalWorkingDirectories: Map&lt;string, AdditionalWorkingDirectory&gt;</span>
+<span class="code-line">  alwaysAllowRules: ToolPermissionRulesBySource</span>
+<span class="code-line">  alwaysDenyRules: ToolPermissionRulesBySource</span>
+<span class="code-line">  alwaysAskRules: ToolPermissionRulesBySource</span>
+<span class="code-line">  isBypassPermissionsModeAvailable: boolean</span>
+<span class="code-line">  isAutoModeAvailable?: boolean</span>
+<span class="code-line">  strippedDangerousRules?: ToolPermissionRulesBySource</span>
+<span class="code-line">  shouldAvoidPermissionPrompts?: boolean</span>
+<span class="code-line">  awaitAutomatedChecksBeforeDialog?: boolean</span>
+<span class="code-line">  prePlanMode?: PermissionMode</span>
+<span class="code-line">}&gt;</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define the permission envelope for a tool call.</p>
+            <p class="tl">Store the current permission mode.</p>
+            <p class="tl">Track extra folders the agent may work in.</p>
+            <p class="tl">Keep permanent allow, deny, and ask rules.</p>
+            <p class="tl">Remember whether bypass and auto are available.</p>
+            <p class="tl">Store dangerous rules temporarily removed in auto mode.</p>
+            <p class="tl">Tell async agents whether prompts should be avoided.</p>
+            <p class="tl">Tell coordinator workers to wait for automated checks.</p>
+            <p class="tl">Remember the mode that existed before plan mode.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: choose the right envelope</h2>
+      <div class="quiz-container" id="quiz-module1">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Background workers cannot reliably stop and ask through the main terminal UI, so the context needs a prompt-avoidance signal." data-explanation-wrong="Not quite. Extra directories and mode are useful, but the async-specific safety issue is whether a worker can show a permission prompt.">
+          <h3 class="quiz-question">A background agent may need a tool permission while the main user is not watching. Which context field is most relevant?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span><code>additionalWorkingDirectories</code></span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span><code>shouldAvoidPermissionPrompts</code></span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span><code>prePlanMode</code></span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">02</span>
+      <h1 class="module-title">Rule Matching</h1>
+      <p class="module-subtitle">Rules are not one-size-fits-all. The snapshot checks whole tools, MCP tool names, shell command content, and agent-specific names.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A deny rule is a locked door</h2>
+      <p>A <span class="term" data-definition="A rule is a stored instruction such as allow Bash(git status:*) or deny Agent(researcher). It lets the user shape future tool decisions.">rule</span> can block a whole tool before tool-specific logic even runs. That makes deny rules a first-class safety control, not just a warning label.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export function getDenyRuleForTool(</span>
+<span class="code-line">  context: ToolPermissionContext,</span>
+<span class="code-line">  tool: Pick&lt;Tool, 'name' | 'mcpInfo'&gt;,</span>
+<span class="code-line">): PermissionRule | null {</span>
+<span class="code-line">  return getDenyRules(context).find(rule =&gt; toolMatchesRule(tool, rule)) || null</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define a helper that searches for a deny rule.</p>
+            <p class="tl">Use the current permission envelope.</p>
+            <p class="tl">Compare against the tool name and MCP info.</p>
+            <p class="tl">Return either a matching rule or nothing.</p>
+            <p class="tl">Scan the deny rules and keep the first match.</p>
+            <p class="tl">End the helper.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Shell rules inspect the actual command</h2>
+      <p>A shell <span class="term" data-definition="A shell is the command interpreter that runs terminal commands, such as Bash on macOS/Linux or PowerShell on Windows.">shell</span> rule has to look inside the command string. Deny and ask rules are matched more aggressively so wrappers like environment variables do not hide risky commands.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const denyRuleByContents = getRuleByContentsForTool(</span>
+<span class="code-line">  toolPermissionContext,</span>
+<span class="code-line">  BashTool,</span>
+<span class="code-line">  'deny',</span>
+<span class="code-line">)</span>
+<span class="code-line">const matchingDenyRules = filterRulesByContentsMatchingInput(</span>
+<span class="code-line">  input,</span>
+<span class="code-line">  denyRuleByContents,</span>
+<span class="code-line">  matchMode,</span>
+<span class="code-line">  { stripAllEnvVars: true, skipCompoundCheck: true },</span>
+<span class="code-line">)</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Collect Bash deny rules that include command content.</p>
+            <p class="tl">Search within the current permission context.</p>
+            <p class="tl">Limit the search to the Bash tool.</p>
+            <p class="tl">Ask only for deny rules.</p>
+            <p class="tl">Now match those rules against this command.</p>
+            <p class="tl">Use the command input, the rule map, and the matching mode.</p>
+            <p class="tl">Strip environment variables so deny rules are harder to dodge.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Message flow: from tool request to rule verdict</h2>
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Model asks to use a tool"},
+        {"highlight":"flow-actor-2","label":"Permission context supplies mode and rules","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-3","label":"Whole-tool deny and ask rules run first","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-4","label":"Tool-specific checks inspect command or path content","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Decision returns allow ask or deny","packet":true,"from":"actor-4","to":"actor-5"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">M</div><span>Model</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">C</div><span>Context</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">R</div><span>Rules</span></div>
+          <div class="flow-actor" id="flow-actor-4"><div class="flow-actor-icon">T</div><span>Tool check</span></div>
+          <div class="flow-actor" id="flow-actor-5"><div class="flow-actor-icon">D</div><span>Decision</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+        <div class="flow-controls"><button class="btn flow-next-btn">Next Step</button><button class="btn flow-reset-btn">Restart</button><span class="flow-progress"></span></div>
+      </div>
+      <div class="quiz-container" id="quiz-module2">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. Deny and ask matching strips more aggressively because safety rules should be hard to evade." data-explanation-wrong="Not quite. Allow rules should be conservative, while deny and ask rules should catch disguised versions of the same command.">
+          <h3 class="quiz-question">Why should deny rules match <code>FOO=bar rm file</code> against a deny rule for <code>rm</code>?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because environment variables are always unsafe</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because all Bash commands should be auto-allowed</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because wrappers should not hide a denied command</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Dangerous Auto Rules</h1>
+      <p class="module-subtitle">Auto mode is only useful if broad allow rules cannot silently bypass the classifier. This codebase treats some rules as too powerful to keep active in auto mode.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Broad allows are master keys</h2>
+      <p>In <span class="term" data-definition="Auto mode is a permission mode where automated safety checks can approve or deny actions without always prompting the user.">auto mode</span>, a broad allow like <code>Bash(*)</code> is like handing out a master key before the guard checks the ID. The snapshot detects those keys and strips them temporarily.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-3)">B</div><h3 class="pattern-title">Bash(*)</h3><p class="pattern-desc">Allows every shell command, so the classifier may never get a vote.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-4)">P</div><h3 class="pattern-title">python:*</h3><p class="pattern-desc">Allows an interpreter that can run arbitrary code.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-1)">A</div><h3 class="pattern-title">Agent(*)</h3><p class="pattern-desc">Allows subagents before auto mode evaluates the agent action.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Dangerous Bash rules are explicit</h2>
+      <p>A <span class="term" data-definition="A classifier is a model or automated check that sorts a request into categories such as safe, risky, allow, or deny.">classifier</span> cannot help if an allow rule lets the command through first. This function marks broad Bash rules and interpreter patterns as dangerous for auto mode.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">export function isDangerousBashPermission(</span>
+<span class="code-line">  toolName: string,</span>
+<span class="code-line">  ruleContent: string | undefined,</span>
+<span class="code-line">): boolean {</span>
+<span class="code-line">  if (toolName !== BASH_TOOL_NAME) {</span>
+<span class="code-line">    return false</span>
+<span class="code-line">  }</span>
+<span class="code-line">  if (ruleContent === undefined || ruleContent === '') {</span>
+<span class="code-line">    return true</span>
+<span class="code-line">  }</span>
+<span class="code-line">  const content = ruleContent.trim().toLowerCase()</span>
+<span class="code-line">  if (content === '*') {</span>
+<span class="code-line">    return true</span>
+<span class="code-line">  }</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define a check for dangerous Bash permission rules.</p>
+            <p class="tl">Only evaluate Bash rules here.</p>
+            <p class="tl">If this is not Bash, it is not this function's problem.</p>
+            <p class="tl">A blank Bash rule means all Bash commands are allowed.</p>
+            <p class="tl">That is dangerous in auto mode.</p>
+            <p class="tl">Normalize the rule text for matching.</p>
+            <p class="tl">A wildcard also means everything.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Dangerous rules are stashed, not forgotten</h2>
+      <p>The system removes dangerous rules in auto mode but stores them in <code>strippedDangerousRules</code>. That is a <span class="term" data-definition="Fail-closed means choosing the safer outcome when uncertainty or failure happens. Here, broad allow rules are ignored in auto mode rather than trusted.">fail-closed</span> pattern with a reversible exit path.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">for (const permission of dangerousPermissions) {</span>
+<span class="code-line">  logForDebugging(</span>
+<span class="code-line">    `Ignoring dangerous permission ${permission.ruleDisplay} from ${permission.sourceDisplay} (bypasses classifier)`,</span>
+<span class="code-line">  )</span>
+<span class="code-line">}</span>
+<span class="code-line">const stripped: ToolPermissionRulesBySource = {}</span>
+<span class="code-line">for (const perm of dangerousPermissions) {</span>
+<span class="code-line">  if (!isPermissionUpdateDestination(perm.source)) continue</span>
+<span class="code-line">  ;(stripped[perm.source] ??= []).push(</span>
+<span class="code-line">    permissionRuleValueToString(perm.ruleValue),</span>
+<span class="code-line">  )</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">For every dangerous permission, write a debug log.</p>
+            <p class="tl">The reason is clear: it would bypass the classifier.</p>
+            <p class="tl">Create an empty stash for stripped rules.</p>
+            <p class="tl">Loop through the dangerous permissions again.</p>
+            <p class="tl">Only stash rules from sources that can be updated.</p>
+            <p class="tl">Store the rule string under its original source.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module3">
+        <div class="quiz-question-block" data-correct="option-a" data-explanation-right="Exactly. A broad allow fires before classifier safety checks, so auto mode would no longer be meaningfully automated safety." data-explanation-wrong="Not quite. The risk is not the spelling of Bash(*). The risk is that it pre-approves too much before the classifier can judge the request.">
+          <h3 class="quiz-question">Why is <code>Bash(*)</code> dangerous in auto mode?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>It can bypass classifier review by allowing every Bash command first</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>It only allows read-only commands, which makes auto mode useless</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>It makes the UI show too many permission prompts</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Request Lifecycle</h1>
+      <p class="module-subtitle">A tool permission request moves through config decisions, hooks, classifiers, coordinator and swarm handlers, then interactive UI only if needed.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">The decision path is a relay race</h2>
+      <p>Each <span class="term" data-definition="A lifecycle is the sequence of stages something goes through from creation to completion. A permission lifecycle starts when the model requests a tool and ends with allow, ask, deny, cancel, or abort.">lifecycle</span> stage can resolve the request or pass it forward. This keeps fast config decisions fast while still giving hooks, classifiers, and users a chance to intervene.</p>
+      <div class="chat-window animate-in" id="chat-lifecycle">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="model" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-1)">M</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-1)">Model</span><p>I want to use Bash for this command.</p></div></div>
+          <div class="chat-message" data-msg="1" data-sender="config" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-2)">C</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-2)">Config</span><p>I check deny, ask, mode, and always-allow rules first.</p></div></div>
+          <div class="chat-message" data-msg="2" data-sender="hook" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-4)">H</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-4)">Hook</span><p>If configured, I can allow or deny before the dialog.</p></div></div>
+          <div class="chat-message" data-msg="3" data-sender="classifier" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-3)">K</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-3)">Classifier</span><p>If this is a Bash permission check, I may auto-approve or block it.</p></div></div>
+          <div class="chat-message" data-msg="4" data-sender="user" style="display:none"><div class="chat-avatar" style="background: var(--color-actor-5)">U</div><div class="chat-bubble"><span class="chat-sender" style="color: var(--color-actor-5)">User</span><p>If nobody resolves it, I see the interactive prompt.</p></div></div>
+        </div>
+        <div class="chat-typing" id="chat-lifecycle-typing" style="display:none"><div class="chat-avatar" id="chat-lifecycle-typing-avatar">?</div><div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>
+        <div class="chat-controls"><button class="btn chat-next-btn">Next Message</button><button class="btn chat-all-btn">Play All</button><button class="btn chat-reset-btn">Replay</button><span class="chat-progress"></span></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">The main hook routes the ask case</h2>
+      <p>A <span class="term" data-definition="A handler is a function that takes responsibility for a specific situation, such as coordinator-worker permissions or interactive prompts.">handler</span> lets the same ask decision behave differently in the main thread, coordinator workers, and swarm workers.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">case "ask":</span>
+<span class="code-line">  {</span>
+<span class="code-line">    if (appState.toolPermissionContext.awaitAutomatedChecksBeforeDialog) {</span>
+<span class="code-line">      const coordinatorDecision = await handleCoordinatorPermission({</span>
+<span class="code-line">        ctx,</span>
+<span class="code-line">        updatedInput: result.updatedInput,</span>
+<span class="code-line">        suggestions: result.suggestions,</span>
+<span class="code-line">        permissionMode: appState.toolPermissionContext.mode</span>
+<span class="code-line">      });</span>
+<span class="code-line">      if (coordinatorDecision) {</span>
+<span class="code-line">        resolve(coordinatorDecision);</span>
+<span class="code-line">        return;</span>
+<span class="code-line">      }</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">When the decision is ask, enter the prompt path.</p>
+            <p class="tl">If this worker must wait for automated checks first, do that.</p>
+            <p class="tl">Ask the coordinator handler to run hooks and classifier checks.</p>
+            <p class="tl">Pass the context, updated input, suggestions, and mode.</p>
+            <p class="tl">If the coordinator resolved the request, use that answer.</p>
+            <p class="tl">Stop so no interactive prompt is created.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Quiz: locate the right stage</h2>
+      <div class="quiz-container" id="quiz-module4">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. The coordinator handler exists so automated checks can settle a request before any dialog is shown." data-explanation-wrong="Not quite. The interactive handler sets up UI callbacks; coordinator handling comes first when awaitAutomatedChecksBeforeDialog is enabled.">
+          <h3 class="quiz-question">A coordinator worker should run hooks and the Bash classifier before showing a dialog. Where does that belong?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Only inside the final interactive permission dialog</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>In the coordinator permission handler before falling through to UI</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Inside the deny-rule parser</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Skill Permissions</h1>
+      <p class="module-subtitle">Skills are prompt-powered capabilities, but they still pass through permission checks when they can add meaningful behavior.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">A skill is a sealed envelope until opened</h2>
+      <p>A <span class="term" data-definition="A skill is a reusable package of instructions and metadata that Claude Code can invoke by name. It may run inline or fork into a subagent depending on its metadata.">skill</span> may look like a shortcut, but it can carry metadata, agent behavior, tool allowances, and arguments. The permission check asks whether this envelope is harmless or needs user approval.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-2)">D</div><h3 class="pattern-title">Deny first</h3><p class="pattern-desc">User-configured Skill deny rules win before auto-allow paths.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-5)">S</div><h3 class="pattern-title">Safe properties</h3><p class="pattern-desc">Plain prompt skills with only reviewed metadata can run without a prompt.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">A</div><h3 class="pattern-title">Ask by default</h3><p class="pattern-desc">New or meaningful behavior falls back to asking the user.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Deny rules run before skill auto-allow</h2>
+      <p>This is a <span class="term" data-definition="Precedence means which rule wins when multiple rules could apply. In safety systems, deny usually needs high precedence so users can block unwanted behavior.">precedence</span> choice. Even curated or safe-looking skills do not override an explicit user deny rule.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const denyRules = getRuleByContentsForTool(</span>
+<span class="code-line">  permissionContext,</span>
+<span class="code-line">  SkillTool as Tool,</span>
+<span class="code-line">  'deny',</span>
+<span class="code-line">)</span>
+<span class="code-line">for (const [ruleContent, rule] of denyRules.entries()) {</span>
+<span class="code-line">  if (ruleMatches(ruleContent)) {</span>
+<span class="code-line">    return {</span>
+<span class="code-line">      behavior: 'deny',</span>
+<span class="code-line">      message: `Skill execution blocked by permission rules`,</span>
+<span class="code-line">      decisionReason: {</span>
+<span class="code-line">        type: 'rule',</span>
+<span class="code-line">        rule,</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Collect deny rules that apply to SkillTool.</p>
+            <p class="tl">Read them from the current permission context.</p>
+            <p class="tl">Treat SkillTool as the tool being checked.</p>
+            <p class="tl">Only fetch deny behavior.</p>
+            <p class="tl">Inspect each deny rule.</p>
+            <p class="tl">If the rule matches this skill, return deny.</p>
+            <p class="tl">Explain that a permission rule blocked execution.</p>
+            <p class="tl">Attach the rule as the reason.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Safe properties use an allowlist</h2>
+      <p>An <span class="term" data-definition="An allowlist is a list of things explicitly known to be acceptable. Anything not on the list is treated more cautiously.">allowlist</span> is stricter than a blocklist. If a future skill property appears and nobody reviewed it, the skill asks instead of silently running.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">if (</span>
+<span class="code-line">  commandObj?.type === 'prompt' &amp;&amp;</span>
+<span class="code-line">  skillHasOnlySafeProperties(commandObj)</span>
+<span class="code-line">) {</span>
+<span class="code-line">  return {</span>
+<span class="code-line">    behavior: 'allow',</span>
+<span class="code-line">    updatedInput: { skill, args },</span>
+<span class="code-line">    decisionReason: undefined,</span>
+<span class="code-line">  }</span>
+<span class="code-line">}</span>
+<span class="code-line">return {</span>
+<span class="code-line">  behavior: 'ask',</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">If this is a prompt command and all properties are safe...</p>
+            <p class="tl">Allow it without asking.</p>
+            <p class="tl">Pass through the skill name and arguments.</p>
+            <p class="tl">No special decision reason is needed.</p>
+            <p class="tl">If that safe path does not apply, fall through.</p>
+            <p class="tl">The default answer becomes ask.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block" data-correct="option-c" data-explanation-right="Exactly. New behavior should not become silently trusted just because the code added a new property." data-explanation-wrong="Not quite. The allowlist makes unknown future properties ask by default, which is a conservative safety pattern.">
+          <h3 class="quiz-question">Why is <code>SAFE_SKILL_PROPERTIES</code> an allowlist instead of a list of known-dangerous properties?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because all skills should always be denied</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because allowlists are shorter to type</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>Because new unreviewed properties should require permission</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6">
+  <div class="module-content">
+    <header class="module-header">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Background and Subagent Permissions</h1>
+      <p class="module-subtitle">Async agents complicate permissions because the user may not be sitting at the same prompt. The code routes those asks through automated checks, leader mailboxes, or prompt avoidance.</p>
+    </header>
+
+    <div class="screen">
+      <h2 class="screen-heading">Async workers need a different doorbell</h2>
+      <p>A <span class="term" data-definition="A subagent is a separate agent process or worker that handles a scoped task with its own context, tools, and permission behavior.">subagent</span> cannot always pop up the same dialog as the main terminal thread. The snapshot gives worker flows special rules so permission requests do not hang in the background.</p>
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0"><div class="pattern-icon" style="background: var(--color-actor-1)">C</div><h3 class="pattern-title">Coordinator</h3><p class="pattern-desc">Waits for hooks and classifier before falling through to a dialog.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1"><div class="pattern-icon" style="background: var(--color-actor-2)">S</div><h3 class="pattern-title">Swarm worker</h3><p class="pattern-desc">Tries classifier first, then forwards the request to its leader.</p></div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2"><div class="pattern-icon" style="background: var(--color-actor-3)">P</div><h3 class="pattern-title">Prompt avoidance</h3><p class="pattern-desc">Background agents can be told not to create user-facing permission prompts.</p></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Coordinator workers wait before interrupting</h2>
+      <p>A <span class="term" data-definition="A coordinator worker is an agent worker that can delay surfacing a permission dialog until automated checks have had a chance to decide.">coordinator</span> acts like a dispatcher. It tries local hooks and the Bash classifier before sending anything to the user.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">const hookResult = await ctx.runHooks(</span>
+<span class="code-line">  permissionMode,</span>
+<span class="code-line">  suggestions,</span>
+<span class="code-line">  updatedInput,</span>
+<span class="code-line">)</span>
+<span class="code-line">if (hookResult) return hookResult</span>
+<span class="code-line">const classifierResult = feature('BASH_CLASSIFIER')</span>
+<span class="code-line">  ? await ctx.tryClassifier?.(params.pendingClassifierCheck, updatedInput)</span>
+<span class="code-line">  : null</span>
+<span class="code-line">if (classifierResult) {</span>
+<span class="code-line">  return classifierResult</span>
+<span class="code-line">}</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Run permission request hooks first.</p>
+            <p class="tl">Pass the mode, suggested permission updates, and input.</p>
+            <p class="tl">If a hook decided, return that answer.</p>
+            <p class="tl">If Bash classifier support is enabled, try it next.</p>
+            <p class="tl">Otherwise treat the classifier as unavailable.</p>
+            <p class="tl">If the classifier decided, return that answer too.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h2 class="screen-heading">Swarm workers ask the leader</h2>
+      <p>A <span class="term" data-definition="A mailbox is a coordination channel where one worker can send a request and another actor can respond later. Here, a worker forwards permission requests to its leader.">mailbox</span> turns a local prompt problem into a leader-mediated decision. The worker registers callbacks before sending so a fast response cannot race past the listener.</p>
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line">registerPermissionCallback({</span>
+<span class="code-line">  requestId: request.id,</span>
+<span class="code-line">  toolUseId: ctx.toolUseID,</span>
+<span class="code-line">  async onAllow(</span>
+<span class="code-line">    allowedInput: Record&lt;string, unknown&gt; | undefined,</span>
+<span class="code-line">    permissionUpdates: PermissionUpdate[],</span>
+<span class="code-line">    feedback?: string,</span>
+<span class="code-line">    contentBlocks?: ContentBlockParam[],</span>
+<span class="code-line">  ) {</span>
+<span class="code-line">    if (!claim()) return</span>
+<span class="code-line">    clearPendingRequest()</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Register a callback for the leader response.</p>
+            <p class="tl">Tie it to the request ID and tool-use ID.</p>
+            <p class="tl">Define what happens if the leader allows it.</p>
+            <p class="tl">Accept updated input, permission updates, and feedback.</p>
+            <p class="tl">Use claim() so only one path wins the race.</p>
+            <p class="tl">Clear the waiting indicator.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-container" id="quiz-module6">
+        <div class="quiz-question-block" data-correct="option-b" data-explanation-right="Exactly. Registering the callback first prevents a leader response from arriving before the worker is ready to receive it." data-explanation-wrong="Not quite. The key concurrency risk is a race condition where the response arrives before the callback exists.">
+          <h3 class="quiz-question">Why does the swarm handler register the permission callback before sending the mailbox request?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>So the request is denied automatically</span></button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>So a fast leader response cannot be missed</span></button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>So the classifier is disabled for swarm workers</span></button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answer</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>
